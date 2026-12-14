@@ -34,3 +34,70 @@ q('finish').onclick=()=>{if(!j.start)return alert('Primero registra el inicio');
 }
 })();
 </script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const lilucSupabase = window.supabase.createClient(
+  'https://znvfzfoxjqqawycswjvp.supabase.co',
+  'sb_publishable_TX8wenl0jkEaaLaOADo7gQ_8YvrKHht'
+);
+</script>
+<section id="loginPanel" style="max-width:400px;margin:30px auto">
+  <h2>LiLuc Stock</h2>
+  <p>Acceso de usuarios · Prueba</p>
+  <form id="loginForm">
+    <label>Correo electrónico</label>
+    <input id="loginEmail" type="email" required>
+    <label>Contraseña</label>
+    <input id="loginPassword" type="password" required>
+    <button type="submit">Iniciar sesión</button>
+  </form>
+  <p id="loginMessage"></p>
+  <button id="logoutButton" hidden>Cerrar sesión</button>
+</section>
+
+<script>
+(() => {
+  const panel = document.getElementById('loginPanel');
+  const form = document.getElementById('loginForm');
+  const message = document.getElementById('loginMessage');
+  const logout = document.getElementById('logoutButton');
+
+  document.querySelector('main').hidden = true;
+  document.getElementById('services').hidden = true;
+  document.querySelector('header').after(panel);
+
+  form.onsubmit = async e => {
+    e.preventDefault();
+    message.textContent = 'Conectando...';
+
+    try {
+      const { data, error } =
+        await lilucSupabase.auth.signInWithPassword({
+          email: document.getElementById('loginEmail').value.trim(),
+          password: document.getElementById('loginPassword').value
+        });
+
+      if (error) throw error;
+
+      form.reset();
+      form.hidden = true;
+      logout.hidden = false;
+      message.textContent =
+        'Autenticación correcta: ' + data.user.email;
+    } catch (error) {
+      message.textContent = 'Error de acceso: ' + error.message;
+    }
+  };
+
+  logout.onclick = async () => {
+    const { error } = await lilucSupabase.auth.signOut();
+    if (error) {
+      message.textContent = error.message;
+      return;
+    }
+    form.hidden = false;
+    logout.hidden = true;
+    message.textContent = 'Sesión cerrada';
+  };
+})();
+</script>
