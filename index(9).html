@@ -73,5 +73,32 @@ const lilucSupabase = window.supabase.createClient(
  form.onsubmit=async e=>{e.preventDefault();message.textContent='Conectando...';try{const {data,error}=await lilucSupabase.auth.signInWithPassword({email:$('loginEmail').value.trim(),password:$('loginPassword').value});if(error)throw error;form.reset();await showUser(data.user);}catch(e){lock();message.textContent='Error: '+e.message;}};
  logout.onclick=async()=>{lock();try{const {error}=await lilucSupabase.auth.signOut();if(error)throw error;form.hidden=false;logout.hidden=true;message.textContent='Sesión cerrada';}catch(e){message.textContent=e.message;}};
 })();
-</script>
+/* Agenda LiLuc - Azul profesional */
+#services > h3 {
+  background: #174577;
+  color: #ffffff;
+  padding: 16px;
+  border-radius: 12px 12px 0 0;
+  margin-bottom: 0;
+}
+
+#serviceList {
+  background: #edf3fc;
+  padding: 16px;
+  border-radius: 0 0 12px 12px;
+}
+
+#serviceList .item {
+  background: #ffffff;
+  border: 1px solid #c8d9ed;
+  border-left: 5px solid #174577;
+  border-radius: 10px;
+  padding: 16px;
+  margin-bottom: 12px;
+}
+
+#serviceList button {
+  background: #174577;
+  color: #ffffff;
+}</script>
 </html>
