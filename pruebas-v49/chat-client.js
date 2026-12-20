@@ -22,6 +22,7 @@ css.textContent=`
 #chat49Dialog button:disabled{opacity:.55}
 #chat49Dialog select,#chat49Dialog textarea{background:#101b26;color:#f0f7ff;border:1px solid #4f718e;border-radius:10px;padding:11px;width:100%;font-size:16px;box-sizing:border-box}
 #chat49Dialog .chat49-select{padding:10px 16px}
+#chat49Dialog [hidden]{display:none!important}
 #chat49Dialog .chat49-history{padding:8px 16px;overflow:auto;min-height:100px;flex:1;display:flex;flex-direction:column;gap:10px;overscroll-behavior:contain}
 #chat49Dialog .chat49-bubble{max-width:85%;align-self:flex-start;border-radius:13px 13px 13px 3px;background:#263a4d;color:#eef6ff;padding:10px 13px;overflow-wrap:anywhere;white-space:pre-wrap}
 #chat49Dialog .chat49-bubble.mine{align-self:flex-end;background:#18587e;border-radius:13px 13px 3px 13px}
@@ -48,7 +49,7 @@ const bannerText=add(banner,'strong','💬 Nuevo mensaje');const bannerOpen=butt
 document.querySelector('header').after(banner);
 const d=add(document.body,'dialog');d.id='chat49Dialog';d.setAttribute('aria-labelledby','chat49Title');
 const layout=add(d,'div',undefined,'chat49-layout'),head=add(layout,'div',undefined,'chat49-head');
-const titles=add(head,'div');const title=add(titles,'h2','Chat privado');title.id='chat49Title';add(titles,'small','Administración y operario');
+const titles=add(head,'div');const title=add(titles,'h2','Chat privado');title.id='chat49Title';const subtitle=add(titles,'small','Administración y operario');
 const close=button(head,'Cerrar');close.onclick=()=>d.close();
 const selectWrap=add(layout,'div',undefined,'chat49-select'),sel=add(selectWrap,'select');sel.setAttribute('aria-label','Conversación');
 const status=add(layout,'div','', 'chat49-status');status.setAttribute('role','status');
@@ -62,19 +63,25 @@ const pendingURL=new URL(location.href);if(uuid(pendingURL.searchParams.get('cha
 const stateLabels={pending:'Aviso pendiente',sending:'Enviando aviso',sent:'Aviso aceptado',no_device:'Sin dispositivo push activo',failed:'Aviso no enviado',cancelled:'Aviso cancelado',expired:'Aviso caducado'};
 function note(t='',error=false){status.textContent=t;status.dataset.error=error?'1':'0'}
 function valid(token,selected=peer){return token===generation&&identity()===current&&!!current&&peer===selected}
+function paintRole(){
+ const worker=window.proRole==='worker';
+ title.textContent=worker?'Chat soporte':'Chat privado';
+ subtitle.hidden=worker;selectWrap.hidden=worker;
+}
 function unreadUI(){
+ paintRole();
  const count=peers.reduce((sum,p)=>sum+(p.unread||0),0);
  banner.hidden=!current||!count||d.open;
  bannerText.textContent=count===1?'💬 Tienes un mensaje nuevo':'💬 '+count+' mensajes sin leer';
  for(const b of [...document.querySelectorAll('#navMore37 button,#more button')]){
-   if(b.textContent.startsWith('Chat con Administración')||b.textContent.startsWith('Comunicación interna'))b.textContent=(window.proRole==='worker'?'Chat con Administración':'Comunicación interna')+(count?' ('+count+')':'');
+   if(b.textContent.startsWith('Chat con Administración')||b.textContent.startsWith('Chat soporte')||b.textContent.startsWith('Comunicación interna'))b.textContent=(window.proRole==='worker'?'Chat soporte':'Comunicación interna')+(count?' ('+count+')':'');
  }
 }
 function controls(){const ready=!!peer&&peers.some(p=>p.id===peer)&&!!current&&!busy;input.disabled=!ready;urgent.disabled=!ready;send.disabled=!ready;sel.disabled=busy;}
 function options(){
  sel.replaceChildren();if(!peers.length){sel.append(new Option('Sin conversaciones disponibles',''));controls();return}
  sel.append(new Option('Seleccionar conversación',''));
- for(const p of peers)sel.append(new Option((window.proRole==='worker'?'Administración · ':'')+(p.name||'Usuario')+(p.unread?' ('+p.unread+' sin leer)':''),p.id));
+ for(const p of peers)sel.append(new Option((window.proRole==='worker'?'Soporte':(p.name||'Usuario'))+(p.unread?' ('+p.unread+' sin leer)':''),p.id));
  sel.value=peer;controls();
 }
 async function loadPeers(){
@@ -91,7 +98,7 @@ async function loadPeers(){
 }
 function selectPeer(id){
  peer=id;messages=[];listKey='';more=false;paging=false;draft=null;input.value='';urgent.checked=false;history.replaceChildren();controls();options();
- if(peer)loadMessages();else note('Selecciona una conversación.');
+ if(peer)loadMessages();else note(window.proRole==='worker'?'Soporte no disponible en este momento.':'Selecciona una conversación.');
 }
 sel.onchange=()=>selectPeer(sel.value);
 function render(scrollEnd=false){
@@ -167,10 +174,10 @@ async function open(target){
  if(!current||!allowed())return;
  if(busy)return;
  $('navMore37').hidden=true;
- if(!d.open)d.showModal();
+ paintRole();if(!d.open)d.showModal();
  note('Cargando conversaciones…');const token=generation;
  await loadPeers();if(!valid(token,peer)||!d.open)return;
- const preferred=uuid(target)&&peers.some(p=>p.id===target)?target:peers.some(p=>p.id===peer)?peer:peers.find(p=>p.unread)?.id|| (peers.length===1?peers[0].id:'');
+ const preferred=uuid(target)&&peers.some(p=>p.id===target)?target:peers.some(p=>p.id===peer)?peer:peers.find(p=>p.unread)?.id|| ((peers.length===1||window.proRole==='worker'&&peers.length>0)?peers[0].id:'');
  if(uuid(target)&&preferred!==target){note('Conversación no disponible.',true);return}
  if(peer!==preferred||!messages.length)selectPeer(preferred);else{options();loadMessages();markVisible()}
  unreadUI();
