@@ -1,0 +1,1 @@
+alter table public.liluc_service_requests drop constraint liluc_service_requests_check, add constraint liluc_request_optional_time check (requested_time is null or (requested_date is not null and requested_time in ('08:00','10:00','12:00','14:00','16:00','18:00')));
