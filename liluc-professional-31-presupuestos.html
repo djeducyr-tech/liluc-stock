@@ -6,8 +6,8 @@
   <div id="metrics" class="office-metrics">
     <button type="button" class="office-metric office-request" data-office="requests">
       <span class="office-metric-label">Solicitudes y presupuestos</span>
-      <span class="office-metric-value"><strong id="officeRequests">…</strong><span>›</span></span>
-      <small>Pendientes de revisión</small>
+      <span class="office-metric-value"><strong id="officeRequests" aria-live="polite">…</strong><span>›</span></span>
+      <small id="officeRequestStatus">Pendientes de revisión</small>
     </button>
     <button type="button" class="office-metric office-urgent" data-office="urgent">
       <span class="office-metric-label">Urgencias</span>
@@ -24,13 +24,6 @@
       <span class="office-metric-value"><strong id="officeActive">…</strong><span>›</span></span>
       <small>Todos los días</small>
     </button>
-  </div>
-  <div class="office-inbox">
-    <div class="office-section-head">
-      <div><h3>Solicitudes por revisar</h3><small id="officeRequestStatus" role="status" aria-live="polite">Consultando solicitudes…</small></div>
-      <button type="button" class="office-link" data-office="requests">Ver todas <span aria-hidden="true">›</span></button>
-    </div>
-    <div id="officeRequestList" class="office-request-list"></div>
   </div>
   <div class="office-section-head office-tools-head">
     <h3>Gestión de la empresa</h3>
@@ -1030,47 +1023,35 @@ main:has(#home:not([hidden])){max-width:1180px;width:100%;padding:clamp(16px,3vw
 #home .office-metric-value>span{font-size:24px;color:#9eb4c6;font-weight:400}
 #home .office-urgent[data-attention=true] .office-metric-value strong{color:#ffb6b9}
 #home .office-metric small{font-weight:500;font-size:12px}
-#home .office-inbox{margin:20px 0 24px;border:1px solid #3b4a58;border-radius:13px;background:#1a222b;padding:16px 18px}
 #home .office-section-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
 #home .office-section-head h3{margin:0;font-size:17px}
 #home .office-section-head small{display:block;color:#a8b7c5;font-size:12px;margin-top:3px}
 #home .office-link{background:transparent;color:#a8d0f2;border:0;padding:7px 4px;min-height:44px;font-size:13px;font-weight:650;flex-shrink:0}
 #home .office-link span{font-size:17px;padding-left:4px}
-#home .office-request-list{margin-top:8px}
-#home .office-row{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;text-align:left;border:0;border-top:1px solid #36434f;border-radius:0;background:transparent;color:#f2f5f8;padding:13px 0;min-height:62px;font-weight:500}
-#home .office-row strong{display:block;font-size:15px;overflow-wrap:anywhere;line-height:1.3}
-#home .office-row small{font-size:12px;display:block;margin-top:3px}
-#home .office-row .office-amount{font-weight:700;font-size:14px;white-space:nowrap;color:#c5e1d2}
-#home .office-row .office-chevron{font-size:20px;color:#a6b8c8}
-#home .office-row .office-flag{display:inline-block;margin-left:6px;color:#ffc4c6;font-size:10px;background:#59323d;border-radius:4px;padding:2px 6px;font-weight:750;vertical-align:1px}
-#home .office-empty{color:var(--liluc-muted);font-size:13px;margin:6px 0 2px;padding:12px 0;border-top:1px solid #36434f}
-#home .office-tools-head{margin:0 0 8px}
+#home .office-tools-head{margin:24px 0 8px}
 #home .office-tools{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
 #home .office-tools button{display:flex;align-items:flex-start;flex-direction:column;text-align:left;gap:4px;background:#1a222b;border:1px solid #394653;border-radius:10px;padding:13px 12px;color:#e5edf5;min-height:105px;font-weight:600}
 #home .office-tool-icon{display:block;width:24px;height:24px;background:#9cbedc;margin-bottom:3px;mask:var(--office-icon) center/contain no-repeat;-webkit-mask:var(--office-icon) center/contain no-repeat}
 #home .office-tools strong{font-size:14px;line-height:1.3}
 #home .office-tools small{font-size:11px;font-weight:500;line-height:1.4}
 #home button:hover{border-color:#85a9ca}
-#home .office-row:hover,#home .office-link:hover{background:#23313e}
 @media(max-width:850px){#home .office-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}#home .office-tools{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:480px){main:has(#home:not([hidden])){padding:14px 12px}#home .office-heading{margin-bottom:14px;gap:6px}#home .office-heading h2{font-size:22px}#home .office-date{font-size:11px}#home .office-create{font-size:12px;padding:10px;min-height:44px}#home .office-metrics{gap:8px}#home .office-metric{padding:12px;min-height:122px;gap:5px}#home .office-metric-label{font-size:13px}#home .office-metric-value strong{font-size:29px}#home .office-inbox{padding:12px;margin:14px 0 17px}#home .office-section-head h3{font-size:15px}#home .office-row{gap:6px}#home .office-row .office-amount{font-size:12px}#home .office-tools{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#home .office-tools button{min-height:94px}}
+@media(max-width:480px){main:has(#home:not([hidden])){padding:14px 12px}#home .office-heading{margin-bottom:14px;gap:6px}#home .office-heading h2{font-size:22px}#home .office-date{font-size:11px}#home .office-create{font-size:12px;padding:10px;min-height:44px}#home .office-metrics{gap:8px}#home .office-metric{padding:12px;min-height:122px;gap:5px}#home .office-metric-label{font-size:13px}#home .office-metric-value strong{font-size:29px}#home .office-section-head h3{font-size:15px}#home .office-tools{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#home .office-tools button{min-height:94px}}
 
 </style>
 <script>
 (()=>{
   'use strict';
   const g=id=>document.getElementById(id);
-  const home=g('home'), list=g('officeRequestList'), status=g('officeRequestStatus'), counter=g('officeRequests');
+  const home=g('home'), status=g('officeRequestStatus'), counter=g('officeRequests');
   const identity=()=>window.proRole==='admin'&&window.proId?'admin:'+window.proId:'';
   const visible=()=>!!identity()&&!home.hidden&&!document.querySelector('main').hidden&&!document.body.classList.contains('sync-view');
-  const formatMoney=c=>Number.isFinite(c)?new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR'}).format(c/100):'';
   const date=()=>new Date().toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'Europe/Madrid'});
-  const el=(p,tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;p.append(n);return n};
   const paths=['M3 5h18v16H3z M7 2v6 M17 2v6 M3 10h18','M8 5H5v16h14V5h-3 M8 3h8v4H8z M8 12h8 M8 16h8','M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M22 21v-2a4 4 0 0 0-3-4 M16 3a4 4 0 0 1 0 8','M3 7l9-4 9 4v13H3z M3 7l9 5 9-5 M12 12v8','M3 7h17m-4-4 4 4-4 4 M21 17H4m4-4-4 4 4 4'];
   home.querySelectorAll('.office-tool-icon').forEach((n,i)=>n.style.setProperty('--office-icon','url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[i]+'"/></svg>')+'")'));
   let owner='', epoch=0, pending=false, wasVisible=false;
   function reset(){
-    epoch++;pending=false;counter.textContent='…';list.replaceChildren();status.textContent='Consultando solicitudes…';
+    epoch++;pending=false;counter.textContent='…';status.textContent='Pendientes de revisión';
     for(const id of ['officeUrgent','officeToday','officeActive'])g(id).textContent='…';
     home.querySelector('[data-office="urgent"]').dataset.attention='false';
   }
@@ -1089,27 +1070,14 @@ main:has(#home:not([hidden])){max-width:1180px;width:100%;padding:clamp(16px,3vw
     const session=identity(), token=++epoch;pending=true;
     const valid=()=>identity()===session&&epoch===token;
     try{
-      const r=await lilucSupabase.from('liluc_service_requests').select('id,client_name,trade,urgent,quote_required,total_cents,status',{count:'exact'}).eq('status','Pendiente de revisión').order('urgent',{ascending:false}).order('created_at',{ascending:false}).limit(4);
+      const r=await lilucSupabase.from('liluc_service_requests').select('id',{count:'exact',head:true}).eq('status','Pendiente de revisión');
       if(!valid())return;
       if(r.error)throw r.error;
-      const rows=r.data||[];
-      // The exact count is independent of the four-row dashboard preview.
       const count=Number.isInteger(r.count)?r.count:null;
       counter.textContent=count===null?'—':String(count);
-      status.textContent=count===null?'Vista previa · consulta el listado':count===0?'Sin solicitudes pendientes':count===1?'1 pendiente de revisión':count+' pendientes de revisión';
-      list.replaceChildren();
-      if(!rows.length)el(list,'p','No hay solicitudes por revisar.','office-empty');
-      for(const row of rows){
-        const b=el(list,'button',undefined,'office-row');b.type='button';
-        const text=el(b,'span');const name=el(text,'strong',row.client_name||'Cliente');
-        if(row.urgent)el(name,'span','URGENTE','office-flag');
-        el(text,'small',(row.trade||'Sin gremio')+' · '+(row.quote_required?'Presupuesto':'Asistencia'));
-        el(b,'span',row.quote_required?formatMoney(row.total_cents):'','office-amount');
-        el(b,'span','›','office-chevron').setAttribute('aria-hidden','true');
-        b.onclick=()=>{if(visible()&&identity()===session)window.lilucSyncOpen('requests',{requestId:row.id})};
-      }
+      status.textContent=count===null?'No disponible · actualiza':'Pendientes de revisión';
     }catch{
-      if(valid()){counter.textContent='—';status.textContent='No se pudieron consultar las solicitudes';list.replaceChildren();el(list,'p','Pulsa Actualizar para volver a intentar.','office-empty')}
+      if(valid()){counter.textContent='—';status.textContent='No disponible · actualiza'}
     }finally{if(valid())pending=false}
   }
   const route=action=>{
