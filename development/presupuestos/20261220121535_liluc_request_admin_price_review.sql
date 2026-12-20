@@ -1,0 +1,1 @@
+grant update (quote_lines, vat_percent, client_email) on public.liluc_service_requests to authenticated;
