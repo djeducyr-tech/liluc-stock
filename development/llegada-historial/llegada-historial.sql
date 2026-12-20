@@ -1,6 +1,6 @@
--- LiLuc-Pruebas only. PREPARED, NOT APPLIED. Take and verify a fresh backup first.
+-- LiLuc-Pruebas only. Applied on 20/12/2026 after verified backup. Do not reapply.
 -- New append-only service log; no data backfill, no existing rows deleted.
-begin;
+
 create table public.liluc_service_events (
   id uuid primary key default gen_random_uuid(),
   job_id uuid not null references public.jobs(id) on delete restrict,
@@ -14,6 +14,7 @@ create table public.liluc_service_events (
   check (kind not in ('no_contact','note') or char_length(btrim(comment))>0)
 );
 create index liluc_service_events_job_time on public.liluc_service_events(job_id,logged_at desc,id);
+create index liluc_service_events_author on public.liluc_service_events(author_id);
 alter table public.liluc_service_events enable row level security;
 revoke all on public.liluc_service_events from public, anon, authenticated;
 grant select on public.liluc_service_events to authenticated;
@@ -111,4 +112,3 @@ end $$;
 revoke all on function liluc_private.reset_service_visit_on_reassign() from public, anon, authenticated;
 create trigger liluc_reset_service_visit before update on public.jobs
 for each row execute function liluc_private.reset_service_visit_on_reassign();
-commit;
