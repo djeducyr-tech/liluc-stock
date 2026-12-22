@@ -1,0 +1,49 @@
+// LiLuc V49: only handles notification events. No customer data or sessions cached.
+const root=self.registration.scope;
+const validId=s=>typeof s==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s);
+self.addEventListener('install',event=>event.waitUntil(self.skipWaiting()));
+self.addEventListener('activate',event=>event.waitUntil(self.clients.claim()));
+self.addEventListener('push',event=>{
+  let payload={};try{payload=event.data?.json()||{}}catch{}
+  const urgent=payload.urgent===true,jobId=validId(payload.jobId)?payload.jobId:null;
+  if(payload.kind==='contact'&&jobId&&validId(payload.deadlineId)&&validId(payload.eventId)&&[1,2,3].includes(payload.stage)){
+    const stage=payload.stage,deadline=Date.parse(payload.deadlineAt);
+    const title=stage===3?'🚨 LiLuc · CONTACTO VENCIDO':stage===2?'🚨 LiLuc · Contacta ahora':'⚠️ LiLuc · Contacto pendiente';
+    const minutes=Math.max(0,Math.ceil((deadline-Date.now())/60000));
+    const body=stage===3||minutes===0?'El plazo de contacto ha vencido. Abre LiLuc para llamar al cliente.':'Quedan '+minutes+' min para contactar al cliente. Abre LiLuc.';
+    event.waitUntil(self.registration.showNotification(title,{
+      body,icon:new URL('icon-192.png',root).href,badge:new URL('icon-192.png',root).href,
+      tag:'liluc-contact-'+payload.deadlineId,renotify:true,silent:false,
+      vibrate:[600,200,600,200,600,200,600,200,600,200,600],
+      data:{kind:'contact',jobId,deadlineId:payload.deadlineId,stage}
+    }));return;
+  }
+  if(payload.kind==='chat'&&validId(payload.peerId)&&validId(payload.messageId)){
+    event.waitUntil(self.registration.showNotification(urgent?'🚨 LiLuc · Mensaje urgente':'LiLuc · Nuevo mensaje',{
+      body:urgent?'Tienes un mensaje urgente. Abre LiLuc para responder.':'Tienes un nuevo mensaje en el chat de LiLuc.',
+      icon:new URL('icon-192.png',root).href,badge:new URL('icon-192.png',root).href,
+      tag:'liluc-chat-'+payload.messageId,renotify:urgent,silent:false,vibrate:urgent?[250,120,250,120,250]:[200,120,200],
+      data:{kind:'chat',peerId:payload.peerId,messageId:payload.messageId}
+    }));return;
+  }
+  // Generic lock-screen message; personal customer details only inside authenticated app.
+  const title=urgent?'🚨 LiLuc STOCK · Urgencia':'LiLuc STOCK · Nuevo servicio';
+  const options={body:urgent?'Tienes una asistencia urgente asignada. Abre LiLuc para consultarla.':'Tienes una nueva asistencia asignada.',icon:new URL('icon-192.png',root).href,badge:new URL('icon-192.png',root).href,silent:false,data:{jobId,urgent},tag:jobId?'liluc-'+jobId:'liluc-asignacion',renotify:urgent};
+  // Compatible browsers may vibrate; iOS uses the phone's configured haptics.
+  if(urgent)options.vibrate=[250,120,250];
+  event.waitUntil(self.registration.showNotification(title,options));
+});
+self.addEventListener('notificationclick',event=>{
+  event.notification.close();
+  const data=event.notification.data||{},jobId=validId(data.jobId)?data.jobId:null;
+  event.waitUntil((async()=>{
+    const clients=await self.clients.matchAll({type:'window',includeUncontrolled:true});
+    const client=clients.find(c=>c.url.startsWith(root)&&new URL(c.url).origin===new URL(root).origin);
+    if(client){await client.focus();if(data.kind==='contact'&&validId(data.deadlineId)){client.postMessage({type:'liluc-contact-open50',deadlineId:data.deadlineId,jobId});return;}if(data.kind==='chat'&&validId(data.peerId)){client.postMessage({type:'liluc-chat-open49',peerId:data.peerId});return;}if(jobId)client.postMessage({type:'liluc-push-open49',jobId,urgent:data.urgent===true});return;}
+    const target=new URL(root);
+    if(data.kind==='contact'&&validId(data.deadlineId)){target.searchParams.set('contact',data.deadlineId);await self.clients.openWindow(target.href);return;}
+    if(data.kind==='chat'&&validId(data.peerId))target.searchParams.set('chat',data.peerId);
+    if(jobId){target.searchParams.set('aviso',jobId);target.searchParams.set('urgente',data.urgent===true?'1':'0')}
+    await self.clients.openWindow(target.href);
+  })());
+});
