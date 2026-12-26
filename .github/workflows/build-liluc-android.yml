@@ -1,0 +1,42 @@
+name: Compilar LiLuc Avisos Android (pruebas)
+on:
+  push:
+    branches: [android-avisos-pruebas]
+    paths: ['android-companion/**', '.github/workflows/build-liluc-android.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Probar contador y descarte
+        working-directory: android-companion
+        run: |
+          mkdir -p /tmp/liluc-tests
+          javac -d /tmp/liluc-tests app/src/main/java/es/liluc/avisos/pruebas/AlertState.java tests/AlertStateTest.java
+          java -cp /tmp/liluc-tests es.liluc.avisos.pruebas.AlertStateTest
+      - name: Compilar APK de prueba
+        working-directory: android-companion
+        run: |
+          sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+          gradle --no-daemon :app:assembleDebug
+          mkdir -p delivery
+          cp app/build/outputs/apk/debug/app-debug.apk delivery/LiLuc-Avisos-Android-pruebas.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs delivery/LiLuc-Avisos-Android-pruebas.apk
+          cd delivery && sha256sum LiLuc-Avisos-Android-pruebas.apk > LiLuc-Avisos-Android-pruebas.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LiLuc-Avisos-Android-pruebas
+          path: android-companion/delivery/
+          if-no-files-found: error
+          retention-days: 30
