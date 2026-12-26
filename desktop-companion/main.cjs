@@ -88,7 +88,22 @@ async function start(){
   s.setPermissionCheckHandler(()=>false);
   office=new BrowserWindow({title:'LiLuc · Centro de control',width:1220,height:840,minWidth:750,minHeight:520,show:false,icon:icon(),backgroundColor:'#10151b',
     webPreferences:{...options('preload-web.cjs'),partition,backgroundThrottling:false,spellcheck:false}});
-  office.webContents.setWindowOpenHandler(({url})=>{safeOpenExternal(url);return {action:'deny'};});
+  office.webContents.setWindowOpenHandler(({url,frameName})=>{
+    if(isTrusted(url)){
+      const u=new URL(url);
+      if(u.searchParams.get('control')==='1' && u.searchParams.get('ajuste')==='panoramico3' && ['LiLucControl63','_blank',''].includes(frameName)){
+        return {action:'allow',overrideBrowserWindowOptions:{title:'LiLuc · Mapa en directo',width:1500,height:900,minWidth:640,minHeight:420,show:true,resizable:true,maximizable:true,fullscreenable:true,icon:icon(),backgroundColor:'#10151b',webPreferences:{sandbox:true,contextIsolation:true,nodeIntegration:false,webSecurity:true,webviewTag:false,partition,backgroundThrottling:false}}};
+      }
+    }
+    safeOpenExternal(url);return {action:'deny'};
+  });
+  office.webContents.on('did-create-window',child=>{
+    const wc=child.webContents;
+    wc.setWindowOpenHandler(({url})=>{safeOpenExternal(url);return {action:'deny'};});
+    wc.on('will-navigate',(e,url)=>{if(!isTrusted(url)){e.preventDefault();safeOpenExternal(url);}});
+    wc.on('will-redirect',(e,url)=>{if(!isTrusted(url))e.preventDefault();});
+    wc.on('will-attach-webview',e=>e.preventDefault());
+  });
   office.webContents.on('will-navigate',(e,url)=>{if(!isTrusted(url)){e.preventDefault();safeOpenExternal(url);}});
   office.webContents.on('will-redirect',(e,url)=>{if(!isTrusted(url))e.preventDefault();});
   office.webContents.on('will-attach-webview',e=>e.preventDefault());
