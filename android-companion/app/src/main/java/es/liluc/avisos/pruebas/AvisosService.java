@@ -19,6 +19,7 @@ public final class AvisosService extends Service {
     private final Handler main=new Handler(Looper.getMainLooper());
     private ExecutorService io;
     private Overlay overlay;
+    private AvisoSound sound;
     private final AlertState state=new AlertState();
     private Api.Session session;
     private boolean running,busy,vibrate;
@@ -27,11 +28,11 @@ public final class AvisosService extends Service {
     private long nextPollAt;
     private final Runnable tick=new Runnable(){public void run(){cycle();if(running)main.postDelayed(this,1000);}};
     private final BroadcastReceiver screen=new BroadcastReceiver(){public void onReceive(Context c,Intent i){
-        if(Intent.ACTION_SCREEN_OFF.equals(i.getAction())){generation++;state.clear();overlay.hide();shown=null;}
+        if(Intent.ACTION_SCREEN_OFF.equals(i.getAction())){generation++;state.dismiss();overlay.hide();shown=null;sound.stop();}
         else nextPollAt=0;
     }};
     @Override public void onCreate(){
-        super.onCreate();overlay=new Overlay(this);io=Executors.newSingleThreadExecutor();
+        super.onCreate();overlay=new Overlay(this);sound=new AvisoSound(this);io=Executors.newSingleThreadExecutor();
         IntentFilter f=new IntentFilter();f.addAction(Intent.ACTION_SCREEN_OFF);f.addAction(Intent.ACTION_USER_PRESENT);
         if(Build.VERSION.SDK_INT>=33)registerReceiver(screen,f,Context.RECEIVER_NOT_EXPORTED);else registerReceiver(screen,f);
     }
@@ -54,7 +55,7 @@ public final class AvisosService extends Service {
     private void cycle(){
         if(!running)return;
         if(!Settings.canDrawOverlays(this)){stopNow("Permiso de ventana flotante retirado");return;}
-        if(!overlay.allowed()){overlay.hide();shown=null;return;}
+        if(!overlay.allowed()){overlay.hide();shown=null;sound.stop();return;}
         if(busy||SystemClock.elapsedRealtime()<nextPollAt)return;
         busy=true;int epoch=generation;Api.Session original=session;
         io.execute(()->{
@@ -74,10 +75,10 @@ public final class AvisosService extends Service {
         session=updated;busy=false;nextPollAt=SystemClock.elapsedRealtime()+15000;
         if(denied){stopNow("Sesión caducada o no autorizada. Entra de nuevo.");return;}
         if(epoch!=generation||!overlay.allowed())return;
-        if(peers==null){status="Sin conexión · reintentando";overlay.hide();shown=null;return;}
+        if(peers==null){status="Sin conexión · reintentando";overlay.hide();shown=null;sound.stop();return;}
         status="Monitor activo";AlertState.Change change=state.receive(peers);
         AlertState.Alert a=change.alert();
-        if(a==null){overlay.hide();shown=null;return;}
+        if(a==null){overlay.hide();shown=null;sound.stop();return;}
         if(change.fresh()){
             // Show immediately; then obtain priority through the existing read-only chat API.
             render(a,true);
@@ -86,14 +87,25 @@ public final class AvisosService extends Service {
                 boolean priority=false;
                 try{priority=Api.urgent(s,a.id());}catch(Exception ignored){}
                 final boolean urgent=priority;
-                main.post(()->{if(!running)return;busy=false;if(epoch==generation&&shown!=null&&shown.id().equals(a.id())){AlertState.Alert refined=state.urgent(urgent);if(refined!=null)render(refined,false);}});
+                main.post(()->{
+                    if(!running)return;busy=false;
+                    if(epoch==generation&&shown!=null&&shown.id().equals(a.id())&&overlay.allowed()){
+                        AlertState.Alert refined=state.urgent(urgent);
+                        if(refined!=null){
+                            if(!refined.equals(shown))render(refined,false);
+                            // Sound once, only when this fresh alert still exists and is visible.
+                            // The priority query may fall back to the normal sound on failure.
+                            if(shown!=null&&shown.id().equals(a.id()))sound.play(refined.urgent(),false);
+                        }
+                    }
+                });
             });
         }else if(!a.equals(shown))render(a,false);
     }
     private void render(AlertState.Alert a,boolean fresh){
         if(!running||!overlay.allowed())return;
-        boolean ok=overlay.show(a,false,()->{state.dismiss();shown=null;overlay.hide();},()->{
-            state.dismiss();shown=null;
+        boolean ok=overlay.show(a,false,()->{state.dismiss();shown=null;sound.stop();overlay.hide();},()->{
+            state.dismiss();shown=null;sound.stop();
             // Keep the window visible during this user-initiated launch on modern Android.
             Overlay.openChat(this,a.id());overlay.hide();
         });
@@ -114,11 +126,11 @@ public final class AvisosService extends Service {
     }
     private void stopNow(String message){
         running=false;active=false;status=message;generation++;session=null;pending=null;state.clear();shown=null;
-        if(overlay!=null)overlay.hide();main.removeCallbacksAndMessages(null);stopForeground(STOP_FOREGROUND_REMOVE);stopSelf();
+        if(overlay!=null)overlay.hide();if(sound!=null)sound.stop();main.removeCallbacksAndMessages(null);stopForeground(STOP_FOREGROUND_REMOVE);stopSelf();
     }
     @Override public void onDestroy(){
         running=false;active=false;if("Monitor activo".equals(status)||status.startsWith("Sin conexión"))status="Detenido";
-        generation++;pending=null;session=null;main.removeCallbacksAndMessages(null);state.clear();if(overlay!=null)overlay.hide();if(io!=null)io.shutdownNow();
+        generation++;pending=null;session=null;main.removeCallbacksAndMessages(null);state.clear();if(overlay!=null)overlay.hide();if(sound!=null)sound.stop();if(io!=null)io.shutdownNow();
         try{unregisterReceiver(screen);}catch(RuntimeException ignored){}super.onDestroy();
     }
     @Override public IBinder onBind(Intent intent){return null;}

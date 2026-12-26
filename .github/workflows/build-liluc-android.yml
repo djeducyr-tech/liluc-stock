@@ -25,6 +25,9 @@ jobs:
           mkdir -p /tmp/liluc-tests
           javac -d /tmp/liluc-tests app/src/main/java/es/liluc/avisos/pruebas/AlertState.java tests/AlertStateTest.java
           java -cp /tmp/liluc-tests es.liluc.avisos.pruebas.AlertStateTest
+      - name: Verificar sonidos LiLuc
+        working-directory: android-companion
+        run: python3 tools/generate_sounds.py --check
       - name: Preparar Android SDK
         uses: android-actions/setup-android@v4
         with:
@@ -34,12 +37,12 @@ jobs:
         run: |
           gradle --no-daemon :app:assembleDebug
           mkdir -p delivery
-          cp app/build/outputs/apk/debug/app-debug.apk delivery/LiLuc-Avisos-Android-pruebas.apk
-          "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools/35.0.0/apksigner" verify --verbose --print-certs delivery/LiLuc-Avisos-Android-pruebas.apk
-          cd delivery && sha256sum LiLuc-Avisos-Android-pruebas.apk > LiLuc-Avisos-Android-pruebas.sha256
+          cp app/build/outputs/apk/debug/app-debug.apk delivery/LiLuc-Avisos-Android-0.2.0-pruebas.apk
+          "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools/35.0.0/apksigner" verify --verbose --print-certs delivery/LiLuc-Avisos-Android-0.2.0-pruebas.apk
+          cd delivery && sha256sum LiLuc-Avisos-Android-0.2.0-pruebas.apk > LiLuc-Avisos-Android-0.2.0-pruebas.sha256
       - uses: actions/upload-artifact@v4
         with:
-          name: LiLuc-Avisos-Android-pruebas
+          name: LiLuc-Avisos-Android-0.2.0-pruebas
           path: android-companion/delivery/
           if-no-files-found: error
           retention-days: 30
