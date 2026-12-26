@@ -1674,6 +1674,13 @@ const oldOpen=window.lilucSyncOpen;window.lilucSyncOpen=(...a)=>{visibleBefore=f
 window.addEventListener('focus',()=>{if(officeVisible()){ensureMap();readOffice()}});
 setInterval(()=>{if(officeVisible()){renderOffice();readOffice()}},20000);
 window.addEventListener('resize',()=>{if(officeVisible())map?.resize()});
+// Adjust the actual map canvas when its dashboard container changes size.
+let officeResizeFrame=0;
+if(typeof ResizeObserver==='function'){
+ const officeResizeObserver=new ResizeObserver(()=>{if(officeResizeFrame)return;officeResizeFrame=requestAnimationFrame(()=>{officeResizeFrame=0;if(officeVisible())map?.resize()})});
+ officeResizeObserver.observe(g('geoMap'));
+}
+
 syncRoles();
 })();
 
@@ -2272,4 +2279,45 @@ body.control63 #home .geo-map-wrap[data-expanded=true] #geoMap{height:auto;min-h
 body.control63 #home .geo-person-actions button{flex:1}
 @media(max-width:900px){body.control63 #home .geo-office-grid{grid-template-columns:1fr}body.control63 #home #geoMap{height:56vh;min-height:310px}body.control63 #home .geo-people{max-height:320px;min-height:0}}
 @media(max-width:600px){header .brand-home63{gap:8px}#home .geo-head-actions{justify-content:flex-start}.assignment-toasts63{right:10px;top:66px;width:calc(100vw - 20px)}#syncPanel40 .assignment-actions63{padding:10px}}
+</style>
+<style id="liluc-v63-monitor-fit">
+/* Only the authenticated office monitor: remove the normal dashboard width cap. */
+body.control63>main:has(#home:not([hidden])){
+ width:100%!important;max-width:none!important;margin:0!important;padding:5px!important;min-width:0;box-sizing:border-box;
+}
+body.control63 #home.office-dashboard:not([hidden]){
+ width:100%!important;max-width:none!important;min-width:0;margin:0!important;padding:0!important;
+}
+body.control63 #home #geoOffice{width:100%;margin:0!important;box-shadow:none;padding:10px}
+body.control63 #home .geo-office-grid{width:100%;min-width:0;gap:10px}
+body.control63 #home .geo-sidebar{min-width:0}
+@media(min-width:901px) and (min-height:550px){
+ body.control63{height:100vh;height:100dvh;min-height:0;margin:0!important;padding:0!important;display:flex;flex-direction:column;overflow:hidden}
+ body.control63>header{flex:0 0 auto;position:relative}
+ body.control63>main:not([hidden]):has(#home:not([hidden])){flex:1 1 0;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+ body.control63 #home.office-dashboard:not([hidden]){display:flex;flex:1 1 0;flex-direction:column;min-height:0;overflow:hidden}
+ body.control63 #home #geoOffice{display:flex;flex:1 1 0;flex-direction:column;min-height:0;overflow:hidden}
+ body.control63 #home .control-monitor-head63{flex:none;margin-bottom:5px}
+ body.control63 #home .geo-office-head{flex:0 0 auto;margin-bottom:8px;gap:6px}
+ body.control63 #home .geo-office-head h3{margin:0 0 2px}
+ body.control63 #home .geo-office-grid{display:grid;grid-template-columns:minmax(0,1fr) clamp(270px,21vw,400px);grid-template-rows:minmax(0,1fr);align-items:stretch;flex:1 1 0;min-height:0;overflow:hidden}
+ body.control63 #home .geo-map-wrap:not([data-expanded=true]){display:flex;flex-direction:column;min-height:0;height:100%;min-width:0}
+ body.control63 #home .geo-map-toolbar{flex:0 0 auto}
+ body.control63 #home #geoMapWrap:not([data-expanded=true]) #geoMap{flex:1 1 0;min-height:0!important;height:0!important;width:100%;max-height:none!important}
+ body.control63 #home .geo-map-note{flex:none;padding:5px 9px}
+ body.control63 #home .geo-sidebar{min-height:0;height:100%;overflow:auto;gap:7px;padding:10px}
+ body.control63 #home .geo-sidebar>h4,body.control63 #home .geo-team-filters,body.control63 #home .geo-help{flex:none}
+ body.control63 #home #geoPeople{flex:1 1 0;min-height:56px;max-height:none;overflow-y:auto;align-content:start}
+ body.control63 #home #assignmentFeed63{display:flex;flex:1 1 0;flex-direction:column;min-height:76px;margin:0;overflow:hidden}
+ body.control63 #home #assignmentFeedRows63{flex:1 1 0;min-height:0;max-height:none;overflow:auto;align-content:start}
+ body.control63 #home .geo-status-legend{flex:none;margin:6px 0 2px}
+ body.control63 #home .geo-disclaimer{flex:none;margin:2px 0 0}
+ body.control63 #home .geo-map-wrap[data-expanded=true] #geoMap{flex:1 1 0;min-height:0;height:auto}
+}
+@media(max-width:900px),(max-height:549px){
+ body.control63>main:has(#home:not([hidden])){padding:5px!important;overflow:visible}
+ body.control63 #home .geo-office-grid{grid-template-columns:1fr}
+ body.control63 #home #geoMap{height:clamp(280px,56dvh,520px);min-height:280px}
+ body.control63 #home .geo-map-wrap[data-expanded=true] #geoMap{height:auto;min-height:0}
+}
 </style>
