@@ -1,0 +1,21 @@
+*{box-sizing:border-box}
+:root{color-scheme:dark;font:14px/1.35 -apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif}
+html,body{width:100%;height:100%;margin:0;background:transparent;overflow:hidden}
+body{padding:9px}
+.card{height:100%;border:1px solid #52769d;border-radius:20px;padding:14px;background:linear-gradient(145deg,#172e4b,#0d213c 72%);box-shadow:0 6px 14px #0005,inset 0 1px 0 #ffffff0f;color:#f2f7ff;display:flex;flex-direction:column;justify-content:space-between}
+.top{display:grid;grid-template-columns:58px minmax(0,1fr);align-items:center;gap:12px}
+.logo{width:58px;height:58px;object-fit:contain;display:block;border-radius:13px;background:#0d1624}
+.details{border-left:1px solid #466185;padding-left:12px;min-width:0}
+.brand{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:6px}
+.brand strong{font-size:17px;font-weight:800;color:#fff}
+.brand span{font-size:11px;color:#b2c7df}
+.label{display:inline-block;padding:4px 8px;border-radius:9px;background:#155fb6;color:white;font-size:12px;font-weight:750;line-height:1.35}
+.sender{margin-top:5px;font-weight:750;font-size:13px;color:#e5efff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+p{margin:2px 0 0;font-size:12px;line-height:1.4;color:#d0def0}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+button{height:40px;width:100%;border-radius:11px;border:1px solid #577397;color:#eff5ff;font:700 13px/1.2 -apple-system,BlinkMacSystemFont,sans-serif;cursor:pointer}
+button:focus-visible{outline:2px solid #cbe4ff;outline-offset:2px}
+.secondary{background:#344966}
+.primary{background:#0768d8;border-color:#398cf1}
+.card.urgent{border-color:#f1a4a0}
+.card.urgent .label{background:#a84143}

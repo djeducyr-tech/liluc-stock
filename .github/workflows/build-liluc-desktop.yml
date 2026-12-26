@@ -1,0 +1,79 @@
+name: LiLuc Avisos · Paquetes de pruebas
+on:
+  push:
+    branches: [desktop-companion-pruebas]
+    paths:
+      - 'desktop-companion/**'
+      - '.github/workflows/build-liluc-desktop.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-15
+            arch: arm64
+            platform: macOS
+          - os: macos-15
+            arch: x64
+            platform: macOS
+          - os: windows-latest
+            arch: x64
+            platform: Windows
+          - os: windows-latest
+            arch: arm64
+            platform: Windows
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+        working-directory: desktop-companion
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+      - name: Install pinned Electron tools
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+        run: npm install --no-audit --no-fund
+      - name: Run unit tests and syntax checks
+        run: |
+          npm test
+          node --check main.cjs
+          node --check preload-web.cjs
+          node --check preload-toast.cjs
+          node --check toast.js
+      - name: Prepare official app icon
+        run: node build-icons.cjs
+      - name: Package LiLuc
+        run: node package-desktop.cjs ${{ matrix.arch }}
+      - name: Archive Mac application
+        if: runner.os == 'macOS'
+        run: |
+          cd ../desktop-build
+          folder="LiLuc Avisos-darwin-${{ matrix.arch }}"
+          test -d "$folder/LiLuc Avisos.app"
+          ditto -c -k --sequesterRsrc --keepParent "$folder/LiLuc Avisos.app" "LiLuc-Avisos-macOS-${{ matrix.arch }}.zip"
+          shasum -a 256 "LiLuc-Avisos-macOS-${{ matrix.arch }}.zip" > "LiLuc-Avisos-macOS-${{ matrix.arch }}.sha256"
+      - name: Archive Windows application
+        if: runner.os == 'Windows'
+        run: |
+          cd ../desktop-build
+          folder="LiLuc Avisos-win32-${{ matrix.arch }}"
+          test -f "$folder/LiLuc Avisos.exe"
+          7z a -tzip "LiLuc-Avisos-Windows-${{ matrix.arch }}.zip" "$folder"
+          sha256sum "LiLuc-Avisos-Windows-${{ matrix.arch }}.zip" > "LiLuc-Avisos-Windows-${{ matrix.arch }}.sha256"
+      - name: Upload testing package
+        uses: actions/upload-artifact@v4
+        with:
+          name: LiLuc-Avisos-${{ matrix.platform }}-${{ matrix.arch }}
+          path: |
+            desktop-build/LiLuc-Avisos-${{ matrix.platform }}-${{ matrix.arch }}.zip
+            desktop-build/LiLuc-Avisos-${{ matrix.platform }}-${{ matrix.arch }}.sha256
+          if-no-files-found: error
+          retention-days: 30

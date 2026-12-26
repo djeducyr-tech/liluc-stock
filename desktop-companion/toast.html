@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<title>LiLuc · Avisos</title>
+<link rel="stylesheet" href="toast.css">
+</head>
+<body>
+<article class="card" id="card" aria-label="Aviso de comunicación interna">
+  <div class="top">
+    <img class="logo" src="icon-192.png" alt="">
+    <div class="details">
+      <div class="brand"><strong>LiLuc</strong><span>Ahora</span></div>
+      <div class="label" id="label">Nuevo mensaje del operario</div>
+      <div class="sender" id="sender">Operario</div>
+      <p>Tienes una respuesta en comunicación interna.</p>
+    </div>
+  </div>
+  <div class="actions">
+    <button class="secondary" id="close" type="button">Ahora no</button>
+    <button class="primary" id="open" type="button">Ver chat</button>
+  </div>
+</article>
+<script src="toast.js"></script>
+</body>
+</html>

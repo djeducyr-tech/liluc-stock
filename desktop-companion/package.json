@@ -1,0 +1,17 @@
+{
+  "name": "liluc-desktop-avisos",
+  "productName": "LiLuc Avisos",
+  "version": "0.1.0",
+  "description": "Complemento experimental de avisos de LiLuc para Mac y Windows",
+  "private": true,
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test tests/*.test.cjs",
+    "package:desktop": "node package-desktop.cjs"
+  },
+  "devDependencies": {
+    "@electron/packager": "20.3.1",
+    "electron": "45.8.2"
+  }
+}
