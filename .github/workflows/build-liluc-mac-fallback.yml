@@ -1,0 +1,51 @@
+name: LiLuc Avisos · Paquete Mac alternativo
+on:
+  push:
+    branches: [desktop-companion-pruebas]
+    paths: ['.github/workflows/build-liluc-mac-fallback.yml']
+permissions:
+  contents: read
+jobs:
+  mac:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [arm64, x64]
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+        working-directory: desktop-companion
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+      - name: Install packaging tools
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+        run: npm install --no-audit --no-fund
+      - name: Test and prepare icon
+        run: |
+          npm test
+          node build-icons.cjs
+      - name: Bundle macOS app without distribution signing
+        run: |
+          npx --no-install electron-packager . "LiLuc Avisos" --platform=darwin --arch=${{ matrix.arch }} --electron-version=45.8.2 --app-bundle-id=com.liluc.avisos.pruebas --app-version=0.1.0 --icon=LiLuc.icns --out=../desktop-build --overwrite --asar --prune
+      - name: Archive preserving symlinks
+        run: |
+          cd "../desktop-build/LiLuc Avisos-darwin-${{ matrix.arch }}"
+          test -d "LiLuc Avisos.app"
+          zip -q -y -r "../LiLuc-Avisos-macOS-${{ matrix.arch }}.zip" "LiLuc Avisos.app"
+          cd ..
+          sha256sum "LiLuc-Avisos-macOS-${{ matrix.arch }}.zip" > "LiLuc-Avisos-macOS-${{ matrix.arch }}.sha256"
+      - name: Upload testing package
+        uses: actions/upload-artifact@v4
+        with:
+          name: LiLuc-Avisos-macOS-${{ matrix.arch }}-sin-firma
+          path: |
+            desktop-build/LiLuc-Avisos-macOS-${{ matrix.arch }}.zip
+            desktop-build/LiLuc-Avisos-macOS-${{ matrix.arch }}.sha256
+          if-no-files-found: error
+          retention-days: 30
