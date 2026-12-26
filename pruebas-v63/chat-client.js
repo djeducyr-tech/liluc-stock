@@ -41,20 +41,26 @@ css.textContent=`
 #chat49Dialog .chat49-older{align-self:center;flex:none;font-size:12px}
 #chat49Banner{margin:9px auto;width:calc(100% - 24px);max-width:850px;padding:10px 13px;border-radius:12px;border:1px solid #6298bd;background:#173d59;color:#e9f5ff;display:flex;align-items:center;justify-content:space-between;gap:10px;box-sizing:border-box}
 #chat49Banner[hidden]{display:none!important}
-#chat646Alert{position:fixed;z-index:90;top:calc(16px + env(safe-area-inset-top,0px));right:16px;width:min(370px,calc(100vw - 32px));box-sizing:border-box;padding:14px;background:#172331;color:#edf5fc;border:1px solid #40576b;border-radius:16px;box-shadow:0 12px 36px #0009;font:inherit;text-align:left;overflow:hidden}
+#chat646Alert{position:fixed;z-index:260;top:calc(16px + env(safe-area-inset-top,0px));right:16px;width:min(390px,calc(100vw - 32px));box-sizing:border-box;padding:14px;background:linear-gradient(145deg,#172e4b,#0d213c 72%);color:#f2f7ff;border:1px solid #52769d;border-radius:20px;box-shadow:0 12px 36px #0009,inset 0 1px 0 #ffffff0f;font:inherit;text-align:left;overflow:hidden}
 #chat646Alert[hidden]{display:none!important}
-#chat646Alert .chat646-head{display:flex;align-items:center;gap:10px;min-width:0}
-#chat646Alert .chat646-logo{width:37px;height:37px;object-fit:contain;flex:none;border:0;border-radius:9px;background:#202e3c}
-#chat646Alert .chat646-labels{flex:1;min-width:0}
-#chat646Alert .chat646-title{display:block;color:#f5f8fc;font-size:13px;font-weight:750;line-height:1.3}
-#chat646Alert .chat646-meta{display:block;color:#a8bed1;font-size:11px;line-height:1.3;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#chat646Alert .chat646-close{flex:none;width:30px;min-width:30px;height:30px;min-height:30px;background:transparent;color:#a8bed1;border:0;border-radius:8px;padding:0;margin:0;font:24px/1 system-ui;cursor:pointer}
-#chat646Alert .chat646-name{font-weight:750;font-size:15px;line-height:1.35;margin:12px 0 4px;overflow-wrap:anywhere}
-#chat646Alert .chat646-body{font-size:14px;line-height:1.45;margin:0 0 12px;color:#d4e4f1;white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
-#chat646Alert .chat646-action{display:block;width:100%;margin:0;min-height:38px;padding:8px 12px;border:1px solid #63b2e8;border-radius:9px;background:#17649c;color:white;font-size:13px;font-weight:700;cursor:pointer}
-#chat646Alert[data-urgent=true]{border-color:#ed9290}
-#chat646Alert[data-urgent=true] .chat646-title{color:#ffd0c9}
+#chat646Alert .chat646-head{display:grid;grid-template-columns:58px minmax(0,1fr);align-items:center;gap:12px;min-width:0}
+#chat646Alert .chat646-logo{width:58px;height:58px;object-fit:contain;display:block;border:0;border-radius:13px;background:#0d1624}
+#chat646Alert .chat646-labels{min-width:0;border-left:1px solid #466185;padding-left:12px}
+#chat646Alert .chat646-brand-row{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:6px}
+#chat646Alert .chat646-brand{font-size:17px;font-weight:800;line-height:1.2;color:#fff}
+#chat646Alert .chat646-meta{color:#b2c7df;font-size:11px;line-height:1.3;white-space:nowrap;flex:none}
+#chat646Alert .chat646-title{display:inline-block;max-width:100%;padding:5px 9px;border-radius:10px;background:#155fb6;color:#fff;font-size:12px;font-weight:750;line-height:1.3;overflow-wrap:anywhere}
+#chat646Alert .chat646-name{font-weight:750;font-size:13px;line-height:1.35;margin:8px 0 3px;color:#e5efff;overflow-wrap:anywhere}
+#chat646Alert .chat646-body{font-size:13px;line-height:1.4;margin:0;color:#d0def0;white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+#chat646Alert .chat646-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+#chat646Alert .chat646-actions button{width:100%;margin:0;min-height:44px;padding:8px;border:1px solid #577397;border-radius:12px;font:700 13px/1.2 system-ui,sans-serif;cursor:pointer}
+#chat646Alert .chat646-close{color:#eff5ff;background:#344966}
+#chat646Alert .chat646-action{color:#fff;background:#0768d8;border-color:#398cf1}
+#chat646Alert .chat646-actions button:focus-visible{outline:2px solid #cbe4ff;outline-offset:2px}
+#chat646Alert[data-urgent=true]{border-color:#f1a4a0}
+#chat646Alert[data-urgent=true] .chat646-title{background:#a84143;color:#fff}
 @media(max-width:500px){#chat646Alert{top:calc(10px + env(safe-area-inset-top,0px));right:10px;width:calc(100vw - 20px);padding:12px}}
+@media(max-width:350px){#chat646Alert .chat646-head{grid-template-columns:44px minmax(0,1fr);gap:8px}#chat646Alert .chat646-logo{width:44px;height:44px;border-radius:10px}#chat646Alert .chat646-labels{padding-left:8px}}
 #home .geo-person-actions{flex-wrap:wrap}
 #home .geo-person-actions .chat49-map-button{background:#1b5878;border-color:#71aed4;color:#e5f6ff;font-weight:750}
 `;
@@ -65,12 +71,15 @@ const alertCard=add(document.body,'aside');alertCard.id='chat646Alert';alertCard
 const alertHead=add(alertCard,'div',undefined,'chat646-head');
 const alertLogo=add(alertHead,'img',undefined,'chat646-logo');alertLogo.src='./icon-192.png?v=logo-oficial2';alertLogo.alt='';
 const alertLabels=add(alertHead,'div',undefined,'chat646-labels');
-const alertTitle=add(alertLabels,'strong','LiLuc · Nuevo mensaje','chat646-title');
-const alertMeta=add(alertLabels,'small','Comunicación interna','chat646-meta');
-const alertClose=button(alertHead,'×','chat646-close');alertClose.setAttribute('aria-label','Cerrar aviso sin marcar como leído');
-const alertName=add(alertCard,'div','Operario','chat646-name');
-const alertBody=add(alertCard,'p','Abre el chat para leer el mensaje.','chat646-body');alertBody.setAttribute('role','status');
-const alertOpen=button(alertCard,'Abrir chat','chat646-action');
+const alertBrandRow=add(alertLabels,'div',undefined,'chat646-brand-row');
+add(alertBrandRow,'strong','LiLuc','chat646-brand');
+const alertMeta=add(alertBrandRow,'small','Ahora','chat646-meta');
+const alertTitle=add(alertLabels,'strong','Nuevo mensaje del operario','chat646-title');
+const alertName=add(alertLabels,'div','Operario','chat646-name');
+const alertBody=add(alertLabels,'p','Tienes una respuesta en comunicación interna.','chat646-body');alertBody.setAttribute('role','status');
+const alertActions=add(alertCard,'div',undefined,'chat646-actions');
+const alertClose=button(alertActions,'Ahora no','chat646-close');alertClose.setAttribute('aria-label','Cerrar aviso sin marcar como leído');
+const alertOpen=button(alertActions,'Ver chat','chat646-action');
 const d=add(document.body,'dialog');d.id='chat49Dialog';d.setAttribute('aria-labelledby','chat49Title');
 const layout=add(d,'div',undefined,'chat49-layout'),head=add(layout,'div',undefined,'chat49-head');
 const titles=add(head,'div');const title=add(titles,'h2','Chat privado');title.id='chat49Title';const subtitle=add(titles,'small','Administración y operario');
@@ -86,17 +95,17 @@ let current='',generation=0,peer='',peers=[],messages=[],more=false,paging=false
 const pendingURL=new URL(location.href);if(uuid(pendingURL.searchParams.get('chat'))){pendingTarget=pendingURL.searchParams.get('chat');pendingURL.searchParams.delete('chat');window.history.replaceState(null,'',pendingURL.href)}
 let alertKey='',alertDismissed='',alertPeer='',alertPreview=null,alertRequest='',alertHint=null,alertHandledHint='',alertCounts=new Map(),alertEpoch=0;
 function resetAlert(){
- alertEpoch++;alertKey='';alertDismissed='';alertPeer='';alertPreview=null;alertRequest='';alertHint=null;alertHandledHint='';alertCounts=new Map();alertCard.hidden=true;alertName.textContent='Operario';alertBody.textContent='';alertMeta.textContent='Comunicación interna';alertTitle.textContent='LiLuc · Nuevo mensaje';alertCard.dataset.urgent='false';
+ alertEpoch++;alertKey='';alertDismissed='';alertPeer='';alertPreview=null;alertRequest='';alertHint=null;alertHandledHint='';alertCounts=new Map();alertCard.hidden=true;alertName.textContent='Operario';alertBody.textContent='';alertMeta.textContent='Ahora';alertTitle.textContent='Nuevo mensaje del operario';alertCard.dataset.urgent='false';
 }
 alertClose.onclick=()=>{alertDismissed=alertKey;alertCard.hidden=true;};
-alertOpen.onclick=()=>{const p=alertPeer;if(p){alertDismissed=alertKey;alertCard.hidden=true;open(p)}};
+alertOpen.onclick=()=>{const p=alertPeer;if(p&&current&&allowed()&&!busy){alertDismissed=alertKey;alertCard.hidden=true;open(p)}};
 function paintAlert(count,selected){
  const m=alertPreview;alertCard.dataset.urgent=String(m?.urgent===true);
- alertTitle.textContent=m?.urgent?'LiLuc · Mensaje urgente':'LiLuc · Nuevo mensaje';
- let moment='';if(m&&Number.isFinite(Date.parse(m.created_at)))moment=new Date(m.created_at).toLocaleTimeString('es-ES',{timeZone:'Europe/Madrid',hour:'2-digit',minute:'2-digit'});
- alertMeta.textContent=(moment?moment+' · ':'')+(count>1?count+' mensajes sin leer':'Comunicación interna');
- alertName.textContent=selected?.name||'Operario';
- alertBody.textContent=m?.body||'Abre el chat para leer el mensaje.';
+ alertTitle.textContent=m?.urgent?'Mensaje urgente del operario':'Nuevo mensaje del operario';
+ let moment='Ahora';if(m&&Number.isFinite(Date.parse(m.created_at))&&Date.now()-Date.parse(m.created_at)>60000)moment=new Date(m.created_at).toLocaleTimeString('es-ES',{timeZone:'Europe/Madrid',hour:'2-digit',minute:'2-digit'});
+ alertMeta.textContent=moment;
+ alertName.textContent=(selected?.name||'Operario')+(count>1?' · '+count+' sin leer':'');
+ alertBody.textContent=m?.body||'Tienes una respuesta en comunicación interna.';
  alertCard.hidden=!current||window.proRole!=='admin'||!count||d.open||alertDismissed===alertKey;
 }
 function updateAdminAlert(count){
@@ -118,7 +127,7 @@ function updateAdminAlert(count){
  call('chat_list',{peerId:target}).then(r=>{
   if(token!==generation||epoch!==alertEpoch||identity()!==current||key!==alertKey||target!==alertPeer||window.proRole!=='admin')return;
   const candidates=(r.messages||[]).filter(m=>m.sender_id===target&&m.recipient_id===window.proId&&!m.read_at&&typeof m.body==='string');
-  alertPreview=candidates[0]||null;
+  alertPreview=candidates.find(m=>m.id===alertHint?.messageId)||candidates[0]||null;
   const unreadCount=peers.reduce((sum,p)=>sum+(p.unread||0),0);
   paintAlert(unreadCount,peers.find(p=>p.id===target));
  }).catch(()=>{if(token===generation&&epoch===alertEpoch&&key===alertKey)alertRequest='';});

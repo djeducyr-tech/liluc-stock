@@ -26,10 +26,11 @@ self.addEventListener('push',event=>{
   if(payload.kind==='chat'&&validId(payload.peerId)&&validId(payload.messageId)){
     const admin=payload.toAdmin===true;
     const show=self.registration.showNotification(admin?(urgent?'🚨 LiLuc · Respuesta urgente del operario':'LiLuc · Nuevo mensaje del operario'):(urgent?'🚨 LiLuc · Mensaje urgente':'LiLuc · Nuevo mensaje'),{
-      body:admin?'Tienes una respuesta en comunicación interna. Pulsa para abrir el chat.':urgent?'Tienes un mensaje urgente. Abre LiLuc para responder.':'Tienes un nuevo mensaje en el chat de LiLuc.',
+      body:admin?'Tienes una respuesta en comunicación interna.':urgent?'Tienes un mensaje urgente. Abre LiLuc para responder.':'Tienes un nuevo mensaje en el chat de LiLuc.',
       icon:new URL('icon-192.png?v=logo-oficial2',root).href,badge:new URL('icon-192.png?v=logo-oficial2',root).href,
       tag:'liluc-chat-'+payload.messageId,renotify:urgent||admin,silent:false,requireInteraction:admin,vibrate:urgent||admin?[250,120,250,120,250]:[200,120,200],
-      data:{kind:'chat',peerId:payload.peerId,messageId:payload.messageId}
+      data:{kind:'chat',peerId:payload.peerId,messageId:payload.messageId},
+      ...(admin&&Number(self.Notification?.maxActions)>0?{actions:[{action:'open-chat',title:'Ver chat'},{action:'open-app',title:'Abrir LiLuc'}].slice(0,self.Notification.maxActions)}:{})
     });
     event.waitUntil(Promise.all([show,self.clients.matchAll({type:'window',includeUncontrolled:true}).then(clients=>clients.filter(c=>c.url.startsWith(root)).forEach(c=>c.postMessage({type:'liluc-chat-refresh64',peerId:payload.peerId,messageId:payload.messageId})))]));return;
   }
@@ -52,6 +53,11 @@ self.addEventListener('notificationclick',event=>{
       const target=new URL(root);if(typeof data.serviceNumber==='string'&&/^\d{1,15}$/.test(data.serviceNumber))target.searchParams.set('respuesta',data.serviceNumber);await self.clients.openWindow(target.href);return;
     }
     const client=scoped[0];
+    // Browsers that expose notification actions may open the app without opening the chat.
+    if(data.kind==='chat'&&event.action==='open-app'){
+      if(client){await client.focus();client.postMessage({type:'liluc-chat-refresh64',peerId:data.peerId,messageId:data.messageId});return;}
+      await self.clients.openWindow(root);return;
+    }
     if(client){await client.focus();if(data.kind==='contact'&&validId(data.deadlineId)){client.postMessage({type:'liluc-contact-open50',deadlineId:data.deadlineId,jobId});return;}if(data.kind==='chat'&&validId(data.peerId)){client.postMessage({type:'liluc-chat-open49',peerId:data.peerId});return;}if(jobId)client.postMessage({type:'liluc-push-open49',jobId,urgent:data.urgent===true});return;}
     const target=new URL(root);
     if(data.kind==='contact'&&validId(data.deadlineId)){target.searchParams.set('contact',data.deadlineId);await self.clients.openWindow(target.href);return;}
