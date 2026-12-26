@@ -84,8 +84,13 @@ async function start(){
   const partition='persist:liluc-desktop-pruebas';
   // This companion is for administration and chat, not camera, microphone, or location.
   const s=session.fromPartition(partition);
-  s.setPermissionRequestHandler((_wc,_permission,answer)=>answer(false));
-  s.setPermissionCheckHandler(()=>false);
+  const notificationOrigin = new URL(WEB_URL).origin;
+  const allowNotification = (wc, permission, origin) => permission === 'notifications' && !!office && !office.isDestroyed() && wc === office.webContents && isTrusted(wc.getURL()) && origin === notificationOrigin;
+  s.setPermissionRequestHandler((wc,permission,answer,details)=>{
+    let origin = ''; try { if (details?.isMainFrame === true && isTrusted(details.requestingUrl)) origin = new URL(details.requestingUrl).origin; } catch {}
+    answer(allowNotification(wc,permission,origin));
+  });
+  s.setPermissionCheckHandler((wc,permission,origin,details)=>allowNotification(wc,permission,origin) && details?.isMainFrame !== false);
   office=new BrowserWindow({title:'LiLuc · Centro de control',width:1220,height:840,minWidth:750,minHeight:520,show:false,icon:icon(),backgroundColor:'#10151b',
     webPreferences:{...options('preload-web.cjs'),partition,backgroundThrottling:false,spellcheck:false}});
   office.webContents.setWindowOpenHandler(({url,frameName})=>{
