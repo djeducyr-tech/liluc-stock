@@ -68,14 +68,21 @@ function card({role,j,card,detail,titleArea,valid,reload,workers,closed}){
 }
 window.lilucAssignment63={list:loadOffers,card};
 const open=byId('geoOpen63'),full=byId('geoFull63'),clock=byId('controlClock63'),modeHead=byId('controlMonitorHead63'),brand=byId('brandHome63');
-const feed=byId('assignmentFeedRows63'),feedStatus=byId('assignmentFeedStatus63');
+const feed=byId('assignmentFeedRows63'),feedStatus=byId('assignmentFeedStatus63'),drawer=byId('geoDrawer63'),drawerClose=byId('geoDrawerClose63');
+let drawerOpen=false;
+function measureHeader(){if(monitor()&&admin()){const hdr=document.querySelector('header');document.documentElement.style.setProperty('--control-header63',Math.ceil(hdr?.getBoundingClientRect().height||0)+'px')}}
+function paintDrawer(){const active=admin()&&monitor();document.body.classList.toggle('control-drawer63',active&&drawerOpen);drawer.hidden=!active;drawerClose.hidden=!active;drawer.setAttribute('aria-expanded',String(active&&drawerOpen));drawer.textContent=drawerOpen?'Ocultar equipo y avisos':'Equipo y avisos'}
+drawer.onclick=()=>{if(admin()&&monitor()){drawerOpen=!drawerOpen;paintDrawer()}};
+drawerClose.onclick=()=>{drawerOpen=false;paintDrawer();drawer.focus()};
+window.addEventListener('resize',measureHeader);
+if(typeof ResizeObserver==='function'){const header=document.querySelector('header');if(header)new ResizeObserver(measureHeader).observe(header)}
 const toastArea=make(document.body,'div',undefined,'assignment-toasts63');toastArea.id='assignmentToasts63';toastArea.setAttribute('aria-live','polite');toastArea.setAttribute('aria-relevant','additions');
 function updateClock(){if(document.body.classList.contains('control63'))clock.textContent=new Date().toLocaleString('es-ES',{timeZone:'Europe/Madrid',weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'});}
 function applyMode(){
  const active=admin()&&monitor();document.body.classList.toggle('control63',active);
  brand.disabled=!admin();open.hidden=active;modeHead.hidden=!active;full.hidden=!active||!document.documentElement.requestFullscreen;
  byId('geoMapHelp63').textContent=active?'Ubicación y disponibilidad del equipo en jornada.':'Pulsa sobre el mapa para comparar distancias al nuevo servicio. Los libres se muestran primero.';
- document.title=active?'LiLuc · Monitor de oficina V63':'LiLuc Stock · Professional · Pruebas V63';updateClock();
+ if(!active)drawerOpen=false;paintDrawer();if(active)measureHeader();document.title=active?'LiLuc · Monitor panorámico V63':'LiLuc Stock · Professional · Pruebas V63';updateClock();
 }
 brand.onclick=()=>{
  if(!admin())return;
@@ -86,7 +93,7 @@ brand.onclick=()=>{
 };
 open.onclick=()=>{
  if(!admin())return;
- const url=new URL('./',location.href);url.searchParams.set('control','1');
+ const url=new URL('./',location.href);url.searchParams.set('control','1');url.searchParams.set('ajuste','panoramico3');
  const w=window.open(url.href,'LiLucControl63','popup=yes,width=1500,height=900,resizable=yes,scrollbars=yes');
  if(w){try{w.opener=null;w.focus()}catch{}}
  else{const a=make(byId('geoOfficeStatus').parentNode,'a','Abrir monitor de oficina','control-fallback63');a.href=url.href;a.target='_blank';a.rel='noopener noreferrer';open.disabled=true}

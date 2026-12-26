@@ -58,12 +58,12 @@
     <button type="button" data-go="inventory"><span class="office-tool-icon" data-icon62="stock" aria-hidden="true"></span><span class="office-tool-copy62"><strong>Inventario</strong><small id="officeStock">Stock local</small></span></button>
     <button type="button" data-go="movement"><span class="office-tool-icon" data-icon62="movement" aria-hidden="true"></span><span class="office-tool-copy62"><strong>Movimientos</strong><small>Entradas y salidas</small></span></button>
   </div>
-  <div class="geo-office" id="geoOffice"><div class="control-monitor-head63" hidden id="controlMonitorHead63"><span>MONITOR DE OFICINA</span><time id="controlClock63"></time></div>
- <div class="geo-office-head"><div><h3>Centro de control</h3><small id="geoOfficeStatus" role="status" aria-live="polite">Consultando ubicaciones compartidas…</small></div><div class="geo-head-actions"><span class="geo-free-count"><strong id="geoFreeCount">—</strong> libres</span><span class="geo-live-count"><strong id="geoOnlineCount">—</strong> GPS activos</span><button type="button" id="geoOpen63" class="office-link geo-window63">Abrir en otra ventana ↗</button><button type="button" id="geoFull63" class="office-link" hidden>Pantalla completa</button><button type="button" id="geoRefresh" class="office-link">Actualizar ↻</button><button type="button" id="geoFit" class="office-link">Ver equipo</button></div></div>
+  <div class="geo-office" id="geoOffice"><div class="control-monitor-head63" hidden id="controlMonitorHead63"><span>MONITOR PANORÁMICO</span><time id="controlClock63"></time></div>
+ <div class="geo-office-head"><div><h3>Centro de control</h3><small id="geoOfficeStatus" role="status" aria-live="polite">Consultando ubicaciones compartidas…</small></div><div class="geo-head-actions"><span class="geo-free-count"><strong id="geoFreeCount">—</strong> libres</span><span class="geo-live-count"><strong id="geoOnlineCount">—</strong> GPS activos</span><button type="button" id="geoOpen63" class="office-link geo-window63">Abrir en otra ventana ↗</button><button type="button" id="geoDrawer63" class="office-link" hidden aria-controls="geoSide63" aria-expanded="false">Equipo y avisos</button><button type="button" id="geoFull63" class="office-link" hidden>Pantalla completa</button><button type="button" id="geoRefresh" class="office-link">Actualizar ↻</button><button type="button" id="geoFit" class="office-link">Ver equipo</button></div></div>
  <div class="geo-office-grid">
   <div id="geoMapWrap" class="geo-map-wrap" data-expanded="false"><div class="geo-map-toolbar"><span id="geoEngine" class="geo-engine" role="status">Cargando…</span><div><button id="geoMode" type="button" aria-pressed="false" disabled>3D</button><button id="geoExpand" type="button" aria-expanded="false">Ampliar</button></div></div><div id="geoMap" aria-label="Mapa interactivo de las últimas posiciones de operarios y edificios 3D"></div><p id="geoMapMessage" class="geo-map-note">Cargando mapa de edificios 3D…</p></div>
-  <div class="geo-sidebar">
-   <h4>Estado del equipo</h4>
+  <div class="geo-sidebar" id="geoSide63">
+   <div class="geo-side-title63"><h4>Estado del equipo</h4><button type="button" id="geoDrawerClose63" class="office-link" hidden aria-label="Cerrar panel de equipo">Cerrar ×</button></div>
    <div class="geo-team-filters" role="group" aria-label="Filtrar operarios"><button type="button" id="geoAllWorkers" aria-pressed="true">Todos</button><button type="button" id="geoFreeWorkers" aria-pressed="false">Libres</button></div>
    <p class="geo-help" id="geoMapHelp63">Pulsa sobre el mapa para comparar distancias al nuevo servicio. Los libres se muestran primero.</p>
    <p id="geoAvailabilityNotice" class="geo-help" role="status" aria-live="polite"></p>
@@ -2171,7 +2171,7 @@ main:has(#home:not([hidden])){max-width:1480px!important;width:100%;padding:clam
 @media(max-width:900px){#home .office-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){#home .office-metric{padding:10px;min-height:110px}#home .office-icon60{width:24px;height:24px;flex-basis:24px;font-size:17px}#home .office-metric-label{font-size:13px;gap:5px}#home .office-nav60 strong{font-size:15px}.liluc-search60 input{padding:10px}.liluc-search60 button{padding:8px 12px}.inv60 .pay-form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
-<script src="./invoice-client.js?v=63-control"></script><script src="./assignment-client.js?v=63"></script>
+<script src="./invoice-client.js?v=63-control"></script><script src="./assignment-client.js?v=63-panoramico3"></script>
 <script>document.getElementById("officePartsEntry60")?.addEventListener("click",()=>{if(window.proRole==="admin")window.lilucSyncOpen("parts")});</script><style id="liluc-v62-home">
 /* LiLuc · administración: jerarquía clara, sin cambiar el flujo de servicios. */
 #home .office-heading62{gap:16px;margin-bottom:16px;align-items:center}
@@ -2320,4 +2320,56 @@ body.control63 #home .geo-sidebar{min-width:0}
  body.control63 #home #geoMap{height:clamp(280px,56dvh,520px);min-height:280px}
  body.control63 #home .geo-map-wrap[data-expanded=true] #geoMap{height:auto;min-height:0}
 }
+</style>
+
+<style id="liluc-v63-panoramico">
+/* Monitor de oficina: independent fixed region, unconstrained by dashboard ancestors. */
+#home .geo-side-title63{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#geoDrawer63[hidden],#geoDrawerClose63[hidden]{display:none!important}
+@media(min-width:800px) and (min-height:450px){
+ html body.control63{height:100vh;height:100dvh;min-height:0;overflow:hidden!important;padding:0!important}
+ html body.control63>header{position:relative;z-index:30}
+ html body.control63 #home:not([hidden]) #geoOffice{
+  position:fixed!important;inset:var(--control-header63,64px) 0 0 0!important;z-index:25;
+  width:auto!important;max-width:none!important;height:auto!important;max-height:none!important;
+  min-width:0!important;min-height:0!important;margin:0!important;padding:5px 6px 4px!important;
+  box-sizing:border-box;display:flex!important;flex-direction:column;overflow:visible!important;
+  border-radius:0;box-shadow:none;
+ }
+ body.control63 #home #geoOffice .control-monitor-head63{flex:none;margin:0 2px 3px;font-size:11px}
+ body.control63 #home #geoOffice .geo-office-head{display:flex;flex-flow:row wrap;flex:0 0 auto;align-items:center;justify-content:space-between;gap:4px;margin:0 2px 5px}
+ body.control63 #home #geoOffice .geo-office-head h3{margin:0;font-size:clamp(20px,1.5vw,29px);line-height:1.04}
+ body.control63 #home #geoOffice .geo-head-actions{width:auto;gap:5px;flex-shrink:1;justify-content:flex-end}
+ body.control63 #home #geoOffice .geo-head-actions button{min-height:34px;padding:4px 8px;font-size:12px}
+ body.control63 #home #geoOffice .geo-free-count,body.control63 #home #geoOffice .geo-live-count{padding:5px 8px}
+ body.control63 #home #geoOffice .geo-office-grid{
+  display:block!important;position:relative;flex:1 1 0;min-height:0!important;min-width:0;width:100%!important;
+  overflow:visible!important;margin:0;gap:0;
+ }
+ body.control63 #home #geoOffice #geoMapWrap:not([data-expanded=true]){
+  position:absolute;inset:0!important;display:flex;flex-direction:column;min-width:0;min-height:0;
+  width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;
+  border-radius:6px;overflow:hidden;
+ }
+ body.control63 #home #geoOffice #geoMapWrap:not([data-expanded=true]) #geoMap{
+  flex:1 1 0;min-height:0!important;height:0!important;width:100%!important;max-height:none!important;
+ }
+ body.control63 #home #geoOffice .geo-map-toolbar{flex:0 0 auto;padding:4px 8px}
+ body.control63 #home #geoOffice .geo-map-toolbar button{min-height:32px;padding:4px 8px}
+ body.control63 #home #geoOffice .geo-map-note{flex:none;padding:3px 8px;font-size:10px}
+ body.control63 #home #geoOffice .geo-status-legend{flex:none;margin:3px 0 0;gap:9px;font-size:10px}
+ body.control63 #home #geoOffice .geo-disclaimer{flex:none;margin:1px 0 0;font-size:9px;line-height:1.2}
+ body.control63 #home #geoOffice #geoSide63{
+  display:none!important;position:absolute;z-index:15;top:3px;right:3px;bottom:3px;
+  width:clamp(280px,23vw,410px);height:auto;max-height:none;min-height:0;padding:10px;
+  background:#142332;border:1px solid #587b96;box-shadow:0 8px 26px #0009;border-radius:10px;overflow:auto;
+ }
+ body.control63.control-drawer63 #home #geoOffice #geoSide63{display:flex!important}
+ body.control63 #home #geoOffice #geoPeople{min-height:56px;max-height:none;overflow-y:auto;flex:1 1 0}
+ body.control63 #home #geoOffice #assignmentFeed63{min-height:85px;flex:1 1 0;display:flex;flex-direction:column}
+ body.control63 #home #geoOffice #assignmentFeedRows63{max-height:none;flex:1 1 0;overflow:auto}
+ body.control63 #home #geoOffice #geoMapWrap[data-expanded=true]{position:fixed;inset:0!important;z-index:35;width:100%;height:100%}
+ body.control63 #home #geoOffice #geoMapWrap[data-expanded=true] #geoMap{height:auto;flex:1 1 0;min-height:0}
+}
+@media(max-width:799px),(max-height:449px){body.control63 #geoDrawer63,body.control63 #geoDrawerClose63{display:none!important}}
 </style>
