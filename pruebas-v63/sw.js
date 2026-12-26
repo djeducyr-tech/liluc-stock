@@ -31,7 +31,7 @@ self.addEventListener('push',event=>{
       tag:'liluc-chat-'+payload.messageId,renotify:urgent||admin,silent:false,requireInteraction:admin,vibrate:urgent||admin?[250,120,250,120,250]:[200,120,200],
       data:{kind:'chat',peerId:payload.peerId,messageId:payload.messageId}
     });
-    event.waitUntil(Promise.all([show,self.clients.matchAll({type:'window',includeUncontrolled:true}).then(clients=>clients.filter(c=>c.url.startsWith(root)).forEach(c=>c.postMessage({type:'liluc-chat-refresh64'})))]));return;
+    event.waitUntil(Promise.all([show,self.clients.matchAll({type:'window',includeUncontrolled:true}).then(clients=>clients.filter(c=>c.url.startsWith(root)).forEach(c=>c.postMessage({type:'liluc-chat-refresh64',peerId:payload.peerId,messageId:payload.messageId})))]));return;
   }
   // Generic lock-screen message; personal customer details only inside authenticated app.
   const title=urgent?'🚨 LiLuc STOCK · Urgencia':'LiLuc STOCK · Nuevo servicio';

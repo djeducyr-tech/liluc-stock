@@ -41,12 +41,36 @@ css.textContent=`
 #chat49Dialog .chat49-older{align-self:center;flex:none;font-size:12px}
 #chat49Banner{margin:9px auto;width:calc(100% - 24px);max-width:850px;padding:10px 13px;border-radius:12px;border:1px solid #6298bd;background:#173d59;color:#e9f5ff;display:flex;align-items:center;justify-content:space-between;gap:10px;box-sizing:border-box}
 #chat49Banner[hidden]{display:none!important}
+#chat646Alert{position:fixed;z-index:90;top:calc(16px + env(safe-area-inset-top,0px));right:16px;width:min(370px,calc(100vw - 32px));box-sizing:border-box;padding:14px;background:#172331;color:#edf5fc;border:1px solid #40576b;border-radius:16px;box-shadow:0 12px 36px #0009;font:inherit;text-align:left;overflow:hidden}
+#chat646Alert[hidden]{display:none!important}
+#chat646Alert .chat646-head{display:flex;align-items:center;gap:10px;min-width:0}
+#chat646Alert .chat646-logo{width:37px;height:37px;object-fit:contain;flex:none;border:0;border-radius:9px;background:#202e3c}
+#chat646Alert .chat646-labels{flex:1;min-width:0}
+#chat646Alert .chat646-title{display:block;color:#f5f8fc;font-size:13px;font-weight:750;line-height:1.3}
+#chat646Alert .chat646-meta{display:block;color:#a8bed1;font-size:11px;line-height:1.3;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#chat646Alert .chat646-close{flex:none;width:30px;min-width:30px;height:30px;min-height:30px;background:transparent;color:#a8bed1;border:0;border-radius:8px;padding:0;margin:0;font:24px/1 system-ui;cursor:pointer}
+#chat646Alert .chat646-name{font-weight:750;font-size:15px;line-height:1.35;margin:12px 0 4px;overflow-wrap:anywhere}
+#chat646Alert .chat646-body{font-size:14px;line-height:1.45;margin:0 0 12px;color:#d4e4f1;white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+#chat646Alert .chat646-action{display:block;width:100%;margin:0;min-height:38px;padding:8px 12px;border:1px solid #63b2e8;border-radius:9px;background:#17649c;color:white;font-size:13px;font-weight:700;cursor:pointer}
+#chat646Alert[data-urgent=true]{border-color:#ed9290}
+#chat646Alert[data-urgent=true] .chat646-title{color:#ffd0c9}
+@media(max-width:500px){#chat646Alert{top:calc(10px + env(safe-area-inset-top,0px));right:10px;width:calc(100vw - 20px);padding:12px}}
 #home .geo-person-actions{flex-wrap:wrap}
 #home .geo-person-actions .chat49-map-button{background:#1b5878;border-color:#71aed4;color:#e5f6ff;font-weight:750}
 `;
 const banner=document.createElement('aside');banner.id='chat49Banner';banner.hidden=true;
 const bannerText=add(banner,'strong','💬 Nuevo mensaje');const bannerOpen=button(banner,'Abrir chat');
 document.querySelector('header').after(banner);
+const alertCard=add(document.body,'aside');alertCard.id='chat646Alert';alertCard.hidden=true;alertCard.setAttribute('aria-label','Aviso de comunicación interna');
+const alertHead=add(alertCard,'div',undefined,'chat646-head');
+const alertLogo=add(alertHead,'img',undefined,'chat646-logo');alertLogo.src='./icon-192.png?v=logo-oficial2';alertLogo.alt='';
+const alertLabels=add(alertHead,'div',undefined,'chat646-labels');
+const alertTitle=add(alertLabels,'strong','LiLuc · Nuevo mensaje','chat646-title');
+const alertMeta=add(alertLabels,'small','Comunicación interna','chat646-meta');
+const alertClose=button(alertHead,'×','chat646-close');alertClose.setAttribute('aria-label','Cerrar aviso sin marcar como leído');
+const alertName=add(alertCard,'div','Operario','chat646-name');
+const alertBody=add(alertCard,'p','Abre el chat para leer el mensaje.','chat646-body');alertBody.setAttribute('role','status');
+const alertOpen=button(alertCard,'Abrir chat','chat646-action');
 const d=add(document.body,'dialog');d.id='chat49Dialog';d.setAttribute('aria-labelledby','chat49Title');
 const layout=add(d,'div',undefined,'chat49-layout'),head=add(layout,'div',undefined,'chat49-head');
 const titles=add(head,'div');const title=add(titles,'h2','Chat privado');title.id='chat49Title';const subtitle=add(titles,'small','Administración y operario');
@@ -60,6 +84,45 @@ const row=add(compose,'div',undefined,'chat49-compose-row'),priority=add(row,'la
 const send=add(row,'button','Enviar','chat49-send');send.type='submit';send.disabled=true;
 let current='',generation=0,peer='',peers=[],messages=[],more=false,paging=false,pendingTarget=null,busy=false,listBusy=false,peersBusy=false,peersPromise=null,readBusy=false,draft=null;
 const pendingURL=new URL(location.href);if(uuid(pendingURL.searchParams.get('chat'))){pendingTarget=pendingURL.searchParams.get('chat');pendingURL.searchParams.delete('chat');window.history.replaceState(null,'',pendingURL.href)}
+let alertKey='',alertDismissed='',alertPeer='',alertPreview=null,alertRequest='',alertHint=null,alertHandledHint='',alertCounts=new Map(),alertEpoch=0;
+function resetAlert(){
+ alertEpoch++;alertKey='';alertDismissed='';alertPeer='';alertPreview=null;alertRequest='';alertHint=null;alertHandledHint='';alertCounts=new Map();alertCard.hidden=true;alertName.textContent='Operario';alertBody.textContent='';alertMeta.textContent='Comunicación interna';alertTitle.textContent='LiLuc · Nuevo mensaje';alertCard.dataset.urgent='false';
+}
+alertClose.onclick=()=>{alertDismissed=alertKey;alertCard.hidden=true;};
+alertOpen.onclick=()=>{const p=alertPeer;if(p){alertDismissed=alertKey;alertCard.hidden=true;open(p)}};
+function paintAlert(count,selected){
+ const m=alertPreview;alertCard.dataset.urgent=String(m?.urgent===true);
+ alertTitle.textContent=m?.urgent?'LiLuc · Mensaje urgente':'LiLuc · Nuevo mensaje';
+ let moment='';if(m&&Number.isFinite(Date.parse(m.created_at)))moment=new Date(m.created_at).toLocaleTimeString('es-ES',{timeZone:'Europe/Madrid',hour:'2-digit',minute:'2-digit'});
+ alertMeta.textContent=(moment?moment+' · ':'')+(count>1?count+' mensajes sin leer':'Comunicación interna');
+ alertName.textContent=selected?.name||'Operario';
+ alertBody.textContent=m?.body||'Abre el chat para leer el mensaje.';
+ alertCard.hidden=!current||window.proRole!=='admin'||!count||d.open||alertDismissed===alertKey;
+}
+function updateAdminAlert(count){
+ if(!current||window.proRole!=='admin'||!count){if(alertKey||alertPeer)resetAlert();else alertCard.hidden=true;return}
+ const unread=peers.filter(p=>p.unread>0);
+ const hint=unread.find(p=>p.id===alertHint?.peerId);
+ const selected=(hint&&alertHint.messageId!==alertHandledHint?hint:null)||unread.find(p=>p.unread>(alertCounts.get(p.id)||0))||unread.find(p=>p.id===alertPeer)||unread[0];
+ if(!selected){alertCard.hidden=true;return}
+ const signature=unread.map(p=>p.id+':'+p.unread).sort().join('|')+(hint?'|'+alertHint.messageId:'');
+ if(alertKey!==signature){
+  alertKey=signature;alertPeer=selected.id;alertPreview=null;alertRequest='';
+  alertCounts=new Map(unread.map(p=>[p.id,p.unread]));if(hint)alertHandledHint=alertHint.messageId;
+ }
+ const chosen=unread.find(p=>p.id===alertPeer)||selected;
+ paintAlert(count,chosen);
+ if(d.open||document.hidden||alertDismissed===alertKey||alertRequest===alertKey)return;
+ const key=alertKey,target=alertPeer,token=generation,epoch=alertEpoch;
+ alertRequest=key;
+ call('chat_list',{peerId:target}).then(r=>{
+  if(token!==generation||epoch!==alertEpoch||identity()!==current||key!==alertKey||target!==alertPeer||window.proRole!=='admin')return;
+  const candidates=(r.messages||[]).filter(m=>m.sender_id===target&&m.recipient_id===window.proId&&!m.read_at&&typeof m.body==='string');
+  alertPreview=candidates[0]||null;
+  const unreadCount=peers.reduce((sum,p)=>sum+(p.unread||0),0);
+  paintAlert(unreadCount,peers.find(p=>p.id===target));
+ }).catch(()=>{if(token===generation&&epoch===alertEpoch&&key===alertKey)alertRequest='';});
+}
 const stateLabels={pending:'Aviso pendiente',sending:'Enviando aviso',sent:'Aviso aceptado',no_device:'Sin dispositivo push activo',failed:'Aviso no enviado',cancelled:'Aviso cancelado',expired:'Aviso caducado'};
 function note(t='',error=false){status.textContent=t;status.dataset.error=error?'1':'0'}
 function valid(token,selected=peer){return token===generation&&identity()===current&&!!current&&peer===selected}
@@ -71,7 +134,8 @@ function paintRole(){
 function unreadUI(){
  paintRole();
  const count=peers.reduce((sum,p)=>sum+(p.unread||0),0);
- banner.hidden=!current||!count||d.open;
+ banner.hidden=!current||!count||d.open||window.proRole==='admin';
+ updateAdminAlert(count);
  const unreadPeer=peers.find(p=>p.unread);bannerText.textContent=window.proRole==='admin'&&unreadPeer?(count===1?'Nuevo mensaje de '+(unreadPeer.name||'operario'):count+' mensajes sin leer · '+(unreadPeer.name||'operario')):count===1?'💬 Tienes un mensaje nuevo':'💬 '+count+' mensajes sin leer';
  for(const b of [...document.querySelectorAll('#navMore37 button,#more button')]){
    if(b.textContent.startsWith('Chat con Administración')||b.textContent.startsWith('Chat soporte')||b.textContent.startsWith('Comunicación interna'))b.textContent=(window.proRole==='worker'?'Chat soporte':'Comunicación interna')+(count?' ('+count+')':'');
@@ -188,11 +252,11 @@ d.addEventListener('close',()=>{unreadUI()});
 function sync(){
  const id=identity();
  if(id!==current){
-  generation++;current=id;peer='';peers=[];messages=[];more=false;draft=null;busy=false;listBusy=false;peersBusy=false;peersPromise=null;readBusy=false;paging=false;listKey='';input.value='';urgent.checked=false;history.replaceChildren();sel.replaceChildren();if(d.open)d.close();unreadUI();controls();
+  generation++;resetAlert();current=id;peer='';peers=[];messages=[];more=false;draft=null;busy=false;listBusy=false;peersBusy=false;peersPromise=null;readBusy=false;paging=false;listKey='';input.value='';urgent.checked=false;history.replaceChildren();sel.replaceChildren();if(d.open)d.close();unreadUI();controls();
   if(id)setTimeout(()=>{if(identity()===id){loadPeers();if(pendingTarget){const t=pendingTarget;pendingTarget=null;open(t)}}},100)
  }
 }
-if('serviceWorker'in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data?.type==='liluc-chat-refresh64'&&current){loadPeers();if(d.open)loadMessages();}if(e.data?.type==='liluc-chat-open49'&&uuid(e.data.peerId)){if(current)open(e.data.peerId);else pendingTarget=e.data.peerId}});
+if('serviceWorker'in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data?.type==='liluc-chat-refresh64'&&current){if(window.proRole==='admin'&&uuid(e.data.peerId)&&uuid(e.data.messageId))alertHint={peerId:e.data.peerId,messageId:e.data.messageId};loadPeers();if(d.open)loadMessages();}if(e.data?.type==='liluc-chat-open49'&&uuid(e.data.peerId)){if(current)open(e.data.peerId);else pendingTarget=e.data.peerId}});
 const prev=window.proRefresh;window.proRefresh=()=>{prev();sync()};
 window.addEventListener('focus',()=>{sync();if(current){loadPeers();if(d.open){loadMessages();markVisible()}}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){sync();loadPeers();loadMessages();markVisible()}});
