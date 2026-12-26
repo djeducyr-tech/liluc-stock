@@ -7,7 +7,7 @@ const F=(p,t,type='text')=>{const l=D(p,'label',t);const x=D(l,type==='select'?'
 const O=(p,v,t)=>p.add(new Option(t,v));const today=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Madrid'});
 const money=n=>new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR'}).format(n/100);
 const cents=v=>{const s=String(v).trim();if(!/^\d+(?:[.,]\d{1,2})?$/.test(s))return null;const n=Math.round(Number(s.replace(',','.'))*100);return Number.isSafeInteger(n)&&n>=0&&n<=3000000000000?n:null};
-const serviceNo=n=>n==null?'Número no disponible':'LL-'+String(n).padStart(6,'0');
+const serviceNo=n=>n==null?'Número no disponible':String(n).padStart(6,'0');
 window.lilucServiceNumber60=serviceNo;
 window.lilucSearchForm60=(parent,initial='')=>{const f=D(parent,'form',undefined,'liluc-search60');const input=D(f,'input');input.type='search';input.placeholder='N.º de servicio o cliente';input.setAttribute('aria-label','Buscar servicio por número o cliente');input.maxLength=100;input.required=true;input.value=initial;const b=B(f,'Buscar','sync-primary');b.type='submit';f.onsubmit=e=>{e.preventDefault();const q=input.value.trim();if(q&&window.proId)window.lilucSyncOpen('lookup',{query:q})};return f};
 const home=document.getElementById('homeSearch60');if(home)window.lilucSearchForm60(home);

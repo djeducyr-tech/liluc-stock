@@ -548,7 +548,7 @@ const lilucSupabase = window.supabase.createClient(
       if(role==='admin'&&!closed(j.status)){const p=el(titleArea,'small','Consultando estado push…','sync-push49-state');p.dataset.push49Job=j.id;p.dataset.worker=j.assigned_worker_id||'';}
       const end=el(summary,'span',undefined,'sync-compact-end');
       const refRow=el(end,'span',undefined,'sync-ref-row61');
-      const numberText=j.service_number==null?'—':(window.lilucServiceNumber60?.(j.service_number)||('LL-'+String(j.service_number).padStart(6,'0')));
+      const numberText=j.service_number==null?'—':(window.lilucServiceNumber60?.(j.service_number)||String(j.service_number).padStart(6,'0'));
       const number=el(refRow,'span',numberText,'sync-number61');
       number.title=j.service_number==null?'Número no disponible':'Número de servicio '+numberText;
       number.setAttribute('aria-label',number.title);
@@ -2142,5 +2142,5 @@ main:has(#home:not([hidden])){max-width:1480px!important;width:100%;padding:clam
 @media(max-width:900px){#home .office-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){#home .office-metric{padding:10px;min-height:110px}#home .office-icon60{width:24px;height:24px;flex-basis:24px;font-size:17px}#home .office-metric-label{font-size:13px;gap:5px}#home .office-nav60 strong{font-size:15px}.liluc-search60 input{padding:10px}.liluc-search60 button{padding:8px 12px}.inv60 .pay-form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
-<script src="./invoice-client.js"></script>
+<script src="./invoice-client.js?v=61-numeros"></script>
 <script>document.getElementById("officePartsEntry60")?.addEventListener("click",()=>{if(window.proRole==="admin")window.lilucSyncOpen("parts")});</script>
