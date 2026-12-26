@@ -6,8 +6,8 @@ const worker=()=>window.proRole==='worker'&&!!window.proId;
 const make=(parent,tag,text,cls)=>{const a=document.createElement(tag);if(text!==undefined)a.textContent=text;if(cls)a.className=cls;parent.append(a);return a};
 const button=(parent,text,cls)=>{const b=make(parent,'button',text,cls);b.type='button';return b};
 const number=v=>v==null?'—':String(v).padStart(6,'0');
-const label={accepted:'Aceptado',rejected:'Rechazado',pending:'Pendiente de respuesta',started:'Trabajo iniciado',arrival:'En domicilio (confirmado)',near:'Cerca del domicilio · por confirmar'};
-const alertTitle={accepted:'✓ Servicio aceptado',rejected:'✕ Servicio rechazado',started:'🛠 Trabajo iniciado',arrival:'🏁 Llegada confirmada',near:'📍 Cercanía al domicilio'}
+const label={accepted:'Aceptado',rejected:'Rechazado',pending:'Pendiente de respuesta',started:'Trabajo iniciado',arrival:'En domicilio (confirmado)',near:'Cerca del domicilio · por confirmar',confirmed:'Cita confirmada',modified:'Cita modificada',no_contact:'Cliente no localizado',finished:'Servicio finalizado',finished_notes:'Finalizado con observaciones'};
+const alertTitle={accepted:'✓ Servicio aceptado',rejected:'✕ Servicio rechazado',started:'🛠 Trabajo iniciado',arrival:'🏁 Llegada confirmada',near:'📍 Cercanía al domicilio',confirmed:'Cita confirmada',modified:'Cita modificada',no_contact:'Cliente no localizado',finished:'Servicio finalizado',finished_notes:'Finalizado con observaciones'}
 const pushLabel={pending:'Push pendiente',sending:'Enviando push…',sent:'Push enviado',no_device:'Sin dispositivo push activo',failed:'No se pudo enviar el push',expired:'Aviso caducado'};
 const time=v=>new Date(v).toLocaleString('es-ES',{timeZone:'Europe/Madrid',dateStyle:'short',timeStyle:'short'});
 const monitor=()=>new URLSearchParams(location.search).get('control')==='1';
@@ -73,7 +73,7 @@ function card({role,j,card,detail,titleArea,valid,reload,workers,closed}){
  if(j.assignmentReady63===false){yes.disabled=no.disabled=true;status.textContent='Sin conexión con el servidor de respuestas. Actualiza para responder.'}
  async function decide(decision){
    if(!valid()||yes.disabled||no.disabled)return;
-   if(decision==='rejected'&&!confirm('¿Rechazar el servicio '+number(j.service_number)+'? Administración recibirá el aviso.'))return;
+   if(decision==='rejected'){const ok=window.lilucConfirm64?await window.lilucConfirm64({title:'Rechazar servicio',message:'Administración recibirá el aviso de rechazo.',confirmLabel:'Rechazar',service:number(j.service_number)}):confirm('¿Rechazar el servicio?');if(!ok||!valid())return;}
    yes.disabled=no.disabled=true;status.textContent='Registrando respuesta…';
    try{
      const r=await invoke('decide',{offerId:a.id,decision});
@@ -102,7 +102,7 @@ function applyMode(){
  const active=admin()&&monitor();document.body.classList.toggle('control63',active);
  brand.disabled=!admin();open.hidden=active;modeHead.hidden=!active;full.hidden=!active||!document.documentElement.requestFullscreen;
  byId('geoMapHelp63').textContent=active?'Ubicación y disponibilidad del equipo en jornada.':'Pulsa sobre el mapa para comparar distancias al nuevo servicio. Los libres se muestran primero.';
- if(!active)drawerOpen=false;paintDrawer();if(active)measureHeader();document.title=active?'LiLuc · Monitor panorámico V63.1':'LiLuc Stock · Professional · Pruebas V63.1';updateClock();
+ if(!active)drawerOpen=false;paintDrawer();if(active)measureHeader();document.title='LiLuc · '+(active?'Centro de control · ':'Pruebas · ')+(document.querySelector('header .test')?.textContent?.match(/V[\d.a-z]+/i)?.[0]||'V63.1');updateClock();
 }
 brand.onclick=()=>{
  if(!admin())return;

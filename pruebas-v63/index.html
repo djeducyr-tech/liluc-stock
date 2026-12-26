@@ -1,4 +1,4 @@
-<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="manifest" href="./manifest.webmanifest"><script src="./gps-client.js?v=external-63-clean"></script><meta name="theme-color" content="#171c22"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="LiLuc V63"><link rel="apple-touch-icon" href="./icon-192.png?v=logo-oficial2"><link rel="icon" href="./icon-512.png?v=logo-oficial2"><link rel="apple-touch-icon" href="./icon-512.png?v=logo-oficial2"><title>LiLuc Stock · Professional · Pruebas V63</title><style>*{box-sizing:border-box}body{font:16px system-ui;background:#f1f2f3;color:#222;margin:0}header{background:#242629;color:white;padding:22px}main{max-width:850px;margin:auto;padding:16px}section{background:white;border-radius:12px;padding:16px;margin-bottom:16px}input,select,button{font:inherit;padding:10px;border:1px solid #bbb;border-radius:7px;max-width:100%;margin:4px 0}input,select{width:100%}button{background:#292b2e;color:white;cursor:pointer}label{display:block;margin-top:8px}canvas{width:100%;height:130px;border:1px solid #aaa;touch-action:none;background:white}small{color:#666}.item{padding:10px 0;border-bottom:1px solid #ddd}.warn{color:#a34800}h2{font-size:19px}nav button{margin-right:5px}img{max-width:150px;border:1px solid #ddd}</style><header><button type="button" class="brand-home63" id="brandHome63" aria-label="Volver a Inicio" disabled><img class="brand" src="./icon-512.png?v=logo-oficial2" alt=""><span class="brand-copy63"><b>LiLuc STOCK</b><small>Reformas y Soluciones del hogar</small></span></button><span class="test">PRUEBAS · V63.1</span></header><main hidden><section id="home" class="office-dashboard" hidden>
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="manifest" href="./manifest.webmanifest"><script src="./modal64.js?v=645"></script><script src="./gps-client.js?v=external-63-clean"></script><meta name="theme-color" content="#171c22"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="LiLuc V63"><link rel="apple-touch-icon" href="./icon-192.png?v=logo-oficial2"><link rel="icon" href="./icon-512.png?v=logo-oficial2"><link rel="apple-touch-icon" href="./icon-512.png?v=logo-oficial2"><title>LiLuc Stock · Professional · Pruebas V64.5</title><style>*{box-sizing:border-box}body{font:16px system-ui;background:#f1f2f3;color:#222;margin:0}header{background:#242629;color:white;padding:22px}main{max-width:850px;margin:auto;padding:16px}section{background:white;border-radius:12px;padding:16px;margin-bottom:16px}input,select,button{font:inherit;padding:10px;border:1px solid #bbb;border-radius:7px;max-width:100%;margin:4px 0}input,select{width:100%}button{background:#292b2e;color:white;cursor:pointer}label{display:block;margin-top:8px}canvas{width:100%;height:130px;border:1px solid #aaa;touch-action:none;background:white}small{color:#666}.item{padding:10px 0;border-bottom:1px solid #ddd}.warn{color:#a34800}h2{font-size:19px}nav button{margin-right:5px}img{max-width:150px;border:1px solid #ddd}</style><header><button type="button" class="brand-home63" id="brandHome63" aria-label="Volver a Inicio" disabled><img class="brand" src="./icon-512.png?v=logo-oficial2" alt=""><span class="brand-copy63"><b>LiLuc STOCK</b><small>Reformas y Soluciones del hogar</small></span></button><span class="test">PRUEBAS · V64.5</span></header><main hidden><section id="home" class="office-dashboard" hidden>
   <div class="office-heading office-heading62">
     <div><h2>Inicio</h2><p id="officeDate" class="office-date"></p></div>
     <button type="button" class="office-create" data-office="new-service">＋ Nuevo servicio</button>
@@ -336,7 +336,7 @@ const lilucSupabase = window.supabase.createClient(
     const token=epoch; const valid=()=>token===epoch&&session===key(); activeMode=mode;viewOwner=session;
     const clean=role==='worker'&&['agenda','completed'].includes(mode);panel.dataset.clean=String(clean);panel.dataset.worker=String(role==='worker');
     hideOther(role);document.body.classList.add('sync-view');panel.hidden=false;
-    const head=el(panel,'div',undefined,'sync-heading');el(head,'h2',mode==='invoices'?(role==='admin'?'Facturación y movimientos':'Mis facturas'):mode==='lookup'?'Buscar servicio':mode==='payments'?(role==='admin'?'Control económico de operarios':'Mis servicios y pagos'):mode==='newRequest'?'Nueva asistencia':mode==='requests'?(role==='admin'?'Solicitudes y presupuestos':'Mis solicitudes y presupuestos'):clean?(mode==='completed'?'Servicios realizados':'Mis servicios'):mode==='parts'?'Partes de trabajo':role==='worker'?'Mi agenda':'Agenda de servicios');
+    const head=el(panel,'div',undefined,'sync-heading');el(head,'h2',mode==='invoices'?(role==='admin'?'Facturación y movimientos':'Mis facturas'):mode==='lookup'?'Buscar servicio':mode==='payments'?(role==='admin'?'Control económico de operarios':'Mis servicios y pagos'):mode==='newRequest'?'Nueva asistencia':mode==='requests'?(role==='admin'?'Solicitudes y presupuestos':'Mis solicitudes y presupuestos'):clean?(mode==='completed'?'Servicios realizados':'Mis servicios de hoy'):mode==='parts'?'Partes de trabajo':role==='worker'?'Mi agenda':'Agenda de servicios');
     let workerGreeting=null,workerLive=null;
     if(role==='worker'&&mode==='agenda'){
       const welcome=el(panel,'div',undefined,'sync-worker-welcome');panel.insertBefore(welcome,head);
@@ -523,12 +523,13 @@ const lilucSupabase = window.supabase.createClient(
     if(clean){listHeading.hidden=true;last.hidden=true;msg.className='sync-feedback sync-clean-feedback';msg.dataset.transient='true';}
     const filterBox=el(panel,'details',undefined,'sync-disclosure sync-filterbox');el(filterBox,'summary','Filtros');const filters=el(filterBox,'div',undefined,'sync-fields sync-filters');const dateFilter=field(filters,'filter_date','Fecha (todas si está vacío)','date',false);const statusFilter=field(filters,'filter_status','Estado','select',false);opt(statusFilter,'','Todos los estados');if(role==='admin'){opt(statusFilter,'open','No finalizados');opt(statusFilter,'closed','Finalizados (todos)');}options(statusFilter,[...states,'Validado y cerrado']);const priorityFilter=field(filters,'filter_priority','Prioridad','select',false);opt(priorityFilter,'','Todas');opt(priorityFilter,'urgent','🚨 Urgentes');opt(priorityFilter,'normal','Normales');
     if(clean)filterBox.hidden=true;dateFilter.value=filterDate;statusFilter.value=filterStatus;priorityFilter.value=filterPriority;if(filterDate||filterStatus||filterPriority)filterBox.open=true;const list=el(panel,'div',undefined,'sync-list');
-    if(role==='worker'&&mode==='agenda'){const assist=button(panel,'NUEVA ASISTENCIA','sync-primary sync-assist-main');assist.onclick=()=>open('newRequest');}
 
+
+    let showUpcoming=!!initial.focusJobId;if(role==='worker'&&mode==='agenda'){const upcoming=button(head,showUpcoming?'Solo hoy':'Próximas citas','sync-secondary sync-upcoming64');upcoming.onclick=()=>{showUpcoming=!showUpcoming;upcoming.textContent=showUpcoming?'Solo hoy':'Próximas citas';render();};}
     dateFilter.onchange=()=>{filterDate=dateFilter.value;render();};statusFilter.onchange=()=>{filterStatus=statusFilter.value;render();};priorityFilter.onchange=()=>{filterPriority=priorityFilter.value;render();};
-    function render(){if(!valid())return;list.replaceChildren();cardToggles.clear();const visible=rows.filter(j=>(role!=='worker'||mode==='lookup'||(mode==='completed'?closed(j.status):!closed(j.status)))&&(!filterDate||j.scheduled_date===filterDate)&&(!filterStatus||(filterStatus==='open'?!closed(j.status):filterStatus==='closed'?closed(j.status):j.status===filterStatus))&&(!filterPriority||(filterPriority==='urgent')===parseTask(j.tasks).urgent));const urgent=visible.filter(j=>parseTask(j.tasks).urgent&&!closed(j.status)).length;
+    function render(){if(!valid())return;list.replaceChildren();cardToggles.clear();const visible=rows.filter(j=>(role!=='worker'||mode==='lookup'||(mode==='completed'?closed(j.status):!closed(j.status)&&(showUpcoming||j.scheduled_date===today()||['Pendiente de contactar','Cliente no localizado','Pendiente de reconfirmar'].includes(j.status))))&&(!filterDate||j.scheduled_date===filterDate)&&(!filterStatus||(filterStatus==='open'?!closed(j.status):filterStatus==='closed'?closed(j.status):j.status===filterStatus))&&(!filterPriority||(filterPriority==='urgent')===parseTask(j.tasks).urgent));const urgent=visible.filter(j=>parseTask(j.tasks).urgent&&!closed(j.status)).length;
       if(workerLive){const current=visible.filter(j=>j.scheduled_date===today());const active=current.some(j=>['Operario en domicilio','En curso'].includes(j.status)||openLogIds.has(j.id));workerLive.dataset.state=active?'active':'idle';workerLive.textContent=active?'En servicio':current.length?current.length+(current.length===1?' cita hoy':' citas hoy'):'Sin citas hoy';}
-      listTitle.textContent=(mode==='parts'?'Servicios y partes':'Servicios')+' · '+visible.length+(urgent?' · 🚨 '+urgent:'');if(!visible.length){el(list,'p',mode==='lookup'?'No hay servicios accesibles que coincidan con esta búsqueda.':role==='worker'?(mode==='completed'?'Todavía no hay servicios realizados.':'No tienes servicios pendientes.'):(rows.length?'No hay servicios con estos filtros.':'No hay servicios asignados.'),'sync-empty');return;}let day='';for(const j of visible){if(day!==j.scheduled_date){day=j.scheduled_date;el(list,'h4',dateLabel(day),'sync-day');}makeCard(j);}if(role==='admin')window.lilucPushAdminCards49?.();}
+      listTitle.textContent=(mode==='parts'?'Servicios y partes':'Servicios')+' · '+visible.length+(urgent?' · 🚨 '+urgent:'');if(!visible.length){el(list,'p',mode==='lookup'?'No hay servicios accesibles que coincidan con esta búsqueda.':role==='worker'?(mode==='completed'?'Todavía no hay servicios realizados.':'No tienes servicios pendientes para hoy.'):(rows.length?'No hay servicios con estos filtros.':'No hay servicios asignados.'),'sync-empty');return;}let day='';for(const j of visible){if(day!==j.scheduled_date){day=j.scheduled_date;el(list,'h4',dateLabel(day),'sync-day');}makeCard(j);}if(role==='admin')window.lilucPushAdminCards49?.();}
     async function load(automatic=false){if(!valid()||loading||(automatic&&expandedId))return;loading=true;const oldRows=JSON.stringify(rows),oldEvents=eventsReady,oldLogs=JSON.stringify([...openLogIds].sort());const emptyBefore=!rows.length;
       setBusy(refresh,true,clean?'↻':'Actualizar servicios',clean?'↻':'Actualizando servicios…');if(!clean)tell(msg,'loading','Consultando servicios en Supabase…');
       try{let q=lilucSupabase.from('liluc_service_directory_v60').select('id,client_name,phone,address,tasks,scheduled_date,scheduled_time,status,assigned_worker_id,service_number').order('scheduled_date').order('scheduled_time');if(role==='worker')q=q.eq('assigned_worker_id',uid);if(mode==='lookup'){if(!searchTerm)throw Error('Introduce un número de servicio o cliente.');const match=searchTerm.match(/^(?:LL[-\s]*)?(\d{1,15})$/i);if(match){q=q.eq('service_number',BigInt(match[1]).toString());}else{if(searchTerm.length<2)throw Error('Escribe al menos dos caracteres.');q=q.ilike('client_name','%'+searchTerm.replace(/[\\%_]/g,'\\$&')+'%').limit(100);}}const {data,error}=await q;if(!valid())return;if(error)throw error;const incoming=data||[];if(automatic&&expandedId)return false;
@@ -612,6 +613,23 @@ const lilucSupabase = window.supabase.createClient(
       const visibleEvents=()=>valid()&&expandedId===j.id;
       let eventBusy=false,historyBusy=false,arrivalTimeLabel=null,arrivalButton=null;
       const isArrived=j.status==='Operario en domicilio';let progress=null;
+      const isWorking=j.status==='En curso'||openLogIds.has(j.id),isPending=['Pendiente de contactar','Cliente no localizado','Pendiente de reconfirmar'].includes(j.status),appointmentOK=['Cita confirmada','Cita modificada'].includes(j.status);
+      let appointmentBusy=false,stateDetails=null;
+      const appointmentActions=quick?el(card,'div',undefined,'sync-appointment-actions64'):null;
+      const appointmentStatus=appointmentActions?feedback(appointmentActions):null;if(appointmentActions)card.insertBefore(appointmentActions,detail);
+      async function saveAppointment(action,dateValue,timeValue,comment,control,feedbackNode){
+        if(!valid()||appointmentBusy||eventBusy||loading||isWorking||isArrived)return false;
+        appointmentBusy=true;control.disabled=true;tell(feedbackNode,'loading','Guardando cita…');
+        try{const r=await lilucSupabase.rpc('liluc_contact64_update',{p_job:j.id,p_action:action,p_date:dateValue,p_time:timeValue,p_comment:comment||'',p_expected_status:j.status,p_expected_date:j.scheduled_date,p_expected_time:hour(j.scheduled_time)});
+          if(r.error)throw r.error;if(!valid())return false;window.lilucAssignment63?.dispatchStages();if(action!=='no_contact')window.lilucContact64?.settled(j.id);expandedId=j.id;await load();if(valid())tell(msg,'success',action==='confirm'?'✓ Cita confirmada.':action==='modify'?'✓ Cita modificada.':'✓ Cliente no localizado. Intento registrado.');return true;
+        }catch(e){if(valid())tell(feedbackNode,'error','No se pudo guardar: '+e.message);return false;}finally{appointmentBusy=false;if(valid())control.disabled=false;}}
+      if(appointmentActions&&!isWorking&&!isArrived){
+        function quickButton(label,cls,icon){const btn=button(appointmentActions,label,cls);btn.dataset.icon=icon;appointmentActions.insertBefore(btn,appointmentStatus);return btn;}
+        if(isPending){const confirmAppointment=quickButton('Confirmar cita','sync-contact-confirm64','calendar');confirmAppointment.onclick=async()=>{if(appointmentBusy||!valid())return;const ok=await window.lilucConfirm64({title:'Confirmar cita',icon:'calendar',message:'¿Has acordado esta cita con el cliente?',detail:dateLabel(j.scheduled_date)+' · '+timeLabel(j.scheduled_time),confirmLabel:'Confirmar cita',service:numberText});if(ok&&valid())await saveAppointment('confirm',j.scheduled_date,hour(j.scheduled_time),'',confirmAppointment,appointmentStatus);};}
+        else if(appointmentOK){const confirmed=el(appointmentActions,'div','Cita '+(j.status==='Cita modificada'?'modificada':'confirmada'),'sync-contact-ok64');confirmed.dataset.icon='check';appointmentActions.insertBefore(confirmed,appointmentStatus);}
+        if(eventsReady&&String(j.address||'').trim()){const arrive=arrivalButton=quickButton('Llegada al domicilio','sync-arrival64','pin');arrive.onclick=async()=>{if(eventBusy||appointmentBusy||!valid())return;if(isPending){tell(appointmentStatus,'error','Confirma primero la cita con el cliente.');return;}const ok=await window.lilucConfirm64({title:'Llegada al domicilio',icon:'pin',message:'¿Has llegado a la dirección del cliente?',detail:'Se registrará la llegada y se avisará al centro de control.',confirmLabel:'Confirmar llegada',service:numberText});if(ok&&valid()&&ensureCardOpen())await recordEvent('arrival','Llegada confirmada por el operario.',arrive);};}
+        const edit=quickButton('Modificar cita','sync-modify64','calendar');edit.onclick=()=>{if(!ensureCardOpen()||!stateDetails)return;stateDetails.open=true;stateDetails.scrollIntoView({block:'nearest',behavior:'smooth'});};
+      }else if(appointmentActions&&isArrived&&!isWorking){const arrived=el(appointmentActions,'div','Llegada confirmada','sync-contact-ok64');arrived.dataset.icon='pin';appointmentActions.insertBefore(arrived,appointmentStatus);}
       if(quick){
 
         progress=el(detail,'div',undefined,'sync-service-progress');detail.insertBefore(progress,facts);el(progress,'strong','Estado del servicio');
@@ -670,27 +688,18 @@ const lilucSupabase = window.supabase.createClient(
         }
         if(!closed(j.status)){
           const form=el(history,'form',undefined,'sync-event-form');
-          const kind=field(form,'event_kind','Tipo de intervención','select');opt(kind,'note','Nota de intervención');if(role==='worker')opt(kind,'no_contact','Cliente no localizado');
+          const kind=field(form,'event_kind','Tipo de intervención','select');opt(kind,'note','Nota de intervención');
           const comment=field(form,'event_comment','Comentario','textarea');comment.maxLength=2000;comment.rows=3;comment.placeholder='Describe lo sucedido o qué queda pendiente.';
           const save=button(form,'Registrar intervención','sync-primary');save.type='submit';form.onsubmit=e=>{e.preventDefault();return recordEvent(kind.value,comment.value,save);};
-        }
-        if(role==='worker'&&!closed(j.status)&&!isArrived){
-          const realAddress=String(j.address||'').trim()&&!/(fictici|no acudir|sin direcci|prueba|pendiente)/i.test(j.address||'');
-          if(realAddress){
-            const arrive=arrivalButton=button(visits,'🏁 Confirmar llegada al domicilio','sync-arrival');
-            arrive.onclick=()=>{if(confirm('¿Estás en la dirección del cliente? Esta confirmación se enviará a la oficina.'))recordEvent('arrival','Llegada confirmada por el operario.',arrive)};
-          }
-          const noContact=button(visits,'Cliente no localizado','sync-secondary');noContact.hidden=j.status==='En curso'||openLogIds.has(j.id);
-          noContact.onclick=()=>{history.open=true;historyOpenId=j.id;const kind=history.querySelector('[name="event_kind"]');const comment=history.querySelector('[name="event_comment"]');if(kind)kind.value='no_contact';if(comment)comment.focus();readHistory();};
         }
         if(history.open&&visibleEvents())readHistory();
       }
       let onWorkStarted=null;
       async function startWork(control,label){
         if(!valid()||control.disabled)return false;setBusy(control,true,label,'Registrando inicio…');tell(actionMessage,'loading','Guardando inicio…');
-        try{let {data,error}=await lilucSupabase.from('work_logs').select('id').eq('job_id',j.id).eq('worker_id',uid).is('ended_at',null);if(!valid())return false;if(error)throw error;
+        try{if(role==='worker'){if(!eventsReady)throw Error('Registro de llegada no disponible.');const current=await lilucSupabase.from('jobs').select('status').eq('id',j.id).eq('assigned_worker_id',uid).single();if(current.error)throw current.error;if(closed(current.data.status))throw Error('Servicio cerrado.');const arrival=await lilucSupabase.from('liluc_service_events').select('id').eq('job_id',j.id).eq('kind','arrival').eq('author_id',uid).eq('visit_date',j.scheduled_date).eq('visit_time',j.scheduled_time).limit(1);if(arrival.error)throw arrival.error;if(!arrival.data.length&&current.data.status!=='Operario en domicilio'){const event=await lilucSupabase.from('liluc_service_events').insert({job_id:j.id,kind:'arrival',comment:'Llegada confirmada e inicio solicitado por el operario.'});if(event.error)throw event.error;window.lilucGeoOnArrival?.();} }let {data,error}=await lilucSupabase.from('work_logs').select('id').eq('job_id',j.id).eq('worker_id',uid).is('ended_at',null);if(!valid())return false;if(error)throw error;
           if(!data.length){({error}=await lilucSupabase.from('work_logs').insert({job_id:j.id,worker_id:uid,started_at:new Date().toISOString()}));if(error)throw error;}
-          if(valid()){tell(actionMessage,'success',data.length?'Ya existe un parte abierto.':'✓ Inicio registrado.');onWorkStarted?.();if(role==='worker'){window.lilucGeoOnWorkStart?.(j);window.lilucAssignment63?.dispatchStages();}}return true;
+          if(role==='worker'){const updated=await lilucSupabase.from('jobs').update({status:'En curso'}).eq('id',j.id).eq('assigned_worker_id',uid).in('status',['Pendiente de contactar','Cliente no localizado','Cita confirmada','Cita modificada','Operario en domicilio','En curso','Pendiente de reconfirmar']).select('id').single();if(updated.error)throw updated.error;j.status='En curso';rows=rows.map(r=>r.id===j.id?{...r,status:'En curso'}:r);if(progress?.arrivalStage)progress.arrivalStage.dataset.done='true';}if(valid()){tell(actionMessage,'success',data.length?'Ya existe un parte abierto.':'✓ Llegada e inicio registrados.');onWorkStarted?.();if(role==='worker'){window.lilucGeoOnWorkStart?.(j);window.lilucAssignment63?.dispatchStages();}}return true;
         }catch(e){if(valid())tell(actionMessage,'error','No se pudo registrar el inicio: '+e.message);return false;}finally{if(valid())setBusy(control,false,label,'');}
       }
       // Work evidence lives in its own disclosure; no extra controls in the compact list.
@@ -699,8 +708,8 @@ const lilucSupabase = window.supabase.createClient(
       const evidenceFeedback=feedback(evidence);
       const evidenceBody=el(evidence,'div',undefined,'sync-evidence-body');
       const workerUpload=role==='worker'&&!closed(j.status),reloadEvidenceLabel=workerUpload?'Reintentar consulta':'Actualizar evidencias';
-      const uploadButton=workerUpload?button(evidence,'Subir','sync-primary sync-upload-main'):null;
-      const uploadMenu=workerUpload?el(evidence,'div',undefined,'sync-upload-menu'):null;
+      const uploadButton=null;
+      const uploadMenu=null;
       if(uploadButton){uploadButton.hidden=true;uploadMenu.hidden=true;uploadMenu.setAttribute('aria-label','Seleccionar fase para subir archivos');uploadButton.setAttribute('aria-expanded','false');uploadButton.onclick=()=>{if(mediaBusy||mediaLoading||!mediaAvailable)return;uploadMenu.hidden=!uploadMenu.hidden;uploadButton.setAttribute('aria-expanded',String(!uploadMenu.hidden));};}
       const reloadEvidence=button(evidence,reloadEvidenceLabel,'sync-secondary sync-evidence-retry');if(workerUpload)reloadEvidence.hidden=true;
       const phases=[['before','Antes de comenzar'],['during','Durante los trabajos'],['after','Trabajo terminado'],['video','Vídeo del trabajo']];
@@ -802,9 +811,9 @@ const lilucSupabase = window.supabase.createClient(
               chooser.type='file';chooser.accept=phase==='video'?'video/mp4,video/quicktime,video/webm':'image/jpeg,image/png,image/webp';chooser.multiple=phase!=='video';
               chooser.setAttribute('aria-label','Seleccionar y subir '+label.toLowerCase());
               if(uploadMenu){const phaseButton=button(uploadMenu,phase==='video'?'Subir vídeo':'Subir fotos · '+label,'sync-secondary');phaseButton.onclick=()=>{if(!valid()||mediaBusy||mediaLoading||!mediaAvailable)return;section.open=true;uploadMenu.hidden=true;uploadButton.setAttribute('aria-expanded','false');chooser.click()};uploadButton.hidden=false;}
-              el(section,'small',phase==='video'?'Selecciona un vídeo de hasta 50 segundos.':'Selecciona o haz fotos: se subirán automáticamente.','sync-media-hint');
-              const send=button(section,phase==='video'?'Subir vídeo':'Subir fotografías','sync-secondary');send.hidden=true;
-              chooser.onchange=()=>{if(chooser.files?.length){send.hidden=false;return send.onclick();}};
+              el(section,'small',phase==='video'?'Selecciona un vídeo de hasta 50 segundos.':'Selecciona o haz fotos y pulsa Subir archivos para enviarlas.','sync-media-hint');
+              const send=button(section,'Subir archivos','sync-primary');send.hidden=true;
+              chooser.onchange=()=>{send.hidden=!chooser.files?.length;};
               send.onclick=async()=>{
                 if(!valid()||!mediaAvailable||mediaBusy||mediaLoading)return;const files=Array.from(chooser.files||[]);
                 if(!files.length){tell(evidenceFeedback,'error','Selecciona un archivo.');return;}
@@ -824,7 +833,7 @@ const lilucSupabase = window.supabase.createClient(
                     if(result.error)throw result.error;saved++;
                   }
                 }catch(e){failure=e;}
-                finally{mediaBusy=false;if(valid()){chooser.disabled=false;setBusy(send,false,phase==='video'?'Subir vídeo':'Subir fotografías','');await refreshGallery();if(failure)tell(evidenceFeedback,'error',(saved?saved+' archivo(s) guardados. ':'')+'No se pudo completar la subida: '+failure.message);else tell(evidenceFeedback,'success','✓ '+saved+' archivo(s) guardados en el servidor.');}}
+                finally{mediaBusy=false;if(valid()){chooser.disabled=false;setBusy(send,false,'Subir archivos','');await refreshGallery();if(failure)tell(evidenceFeedback,'error',(saved?saved+' archivo(s) guardados. ':'')+'No se pudo completar la subida: '+failure.message);else tell(evidenceFeedback,'success','✓ '+saved+' archivo(s) guardados en el servidor.');}}
               };
             }
           }
@@ -872,8 +881,8 @@ const lilucSupabase = window.supabase.createClient(
         function setOpen(open){hasOpen=open;if(open)openLogIds.add(j.id);else openLogIds.delete(j.id);form.hidden=!open;start.hidden=false;start.textContent=open?'Finalizar y firmar':latestClosed?'Nueva intervención':'Iniciar trabajo';start.dataset.active=String(open);const label=paintCardStatus(open);if(progress?.workStage)progress.workStage.dataset.done=String(open||j.status==='En curso');if(progress?.currentStatus)progress.currentStatus.textContent='Estado confirmado: '+label;closeRetry.hidden=open||!latestClosed;if(!open){currentStep=1;delete detail.dataset.signing}syncFinishEntry();}
         onVerifiedLog=open=>{if(!saving)setOpen(open)};setOpen(hasOpen);
         updateReportUI=logs=>{if(saving)return;latestClosed=logs.filter(x=>x.ended_at).sort((a,b)=>String(b.ended_at).localeCompare(String(a.ended_at)))[0]||null;setOpen(logs.some(x=>!x.ended_at));if(!hasOpen)tell(reportStatus,latestClosed?'success':'',latestClosed?'✓ Último parte guardado.':'');};
-        onWorkStarted=()=>{setOpen(true);tell(reportStatus,'success','✓ Parte en curso.');};
-        start.onclick=async()=>{if(!ensureCardOpen()||saving)return;if(hasOpen){showStep(currentStep);return;}if(await startWork(start,'Iniciar trabajo')){setOpen(true);showStep(1);if(evidence.open)await refreshGallery();}};
+        onWorkStarted=()=>{setOpen(true);if(appointmentActions)appointmentActions.hidden=true;tell(reportStatus,'success','✓ Parte en curso.');};
+        start.onclick=async()=>{if(!ensureCardOpen()||saving||appointmentBusy)return;if(hasOpen){showStep(currentStep);return;}if(isPending&&j.status!=='En curso'){tell(actionMessage,'error','Confirma primero la cita con el cliente.');return;}if(j.status!=='Operario en domicilio'&&j.status!=='En curso'){const ok=await window.lilucConfirm64({title:'Iniciar trabajo',icon:'pin',message:'¿Estás en el domicilio del cliente?',detail:'Al confirmar, se registrará la llegada y el inicio del trabajo.',confirmLabel:'Confirmar e iniciar',service:numberText});if(!ok)return;}if(!valid())return;if(await startWork(start,'Iniciar trabajo')){setOpen(true);showStep(1);if(evidence.open)await refreshGallery();}};
         // Worker report is an explicit section, not a collapsed disclosure.
         // Opening an already expanded card must also discover any ongoing part.
         const originalSummaryClick=summary.onclick;summary.onclick=()=>{originalSummaryClick();if(isShown()){if(!saving&&!hasOpen)read.onclick(true);if(eventsReady)readHistory();}};
@@ -881,9 +890,9 @@ const lilucSupabase = window.supabase.createClient(
         async function finalizeService(ratingValue){
           const nextStatus=ratingValue==='Estoy satisfecho'?'Finalizado':'Finalizado con observaciones';
           const {error}=await lilucSupabase.from('jobs').update({status:nextStatus}).eq('id',j.id).eq('assigned_worker_id',uid).eq('status',j.status).select('id').single();
-          if(error)throw error;if(!valid())return;rows=rows.map(r=>r.id===j.id?{...r,status:nextStatus}:r);if(mode!=='lookup')stats(role,rows);expandedId=null;render();tell(msg,'success','✓ Servicio finalizado. Parte guardado. Puedes continuar con el siguiente servicio.');window.scrollTo(0,0);
+          if(error)throw error;if(!valid())return;window.lilucAssignment63?.dispatchStages();rows=rows.map(r=>r.id===j.id?{...r,status:nextStatus}:r);if(mode!=='lookup')stats(role,rows);expandedId=null;render();tell(msg,'success','✓ Servicio finalizado. Parte guardado. Puedes continuar con el siguiente servicio.');window.scrollTo(0,0);
         }
-        closeRetry.onclick=async()=>{if(!valid()||saving||hasOpen||!latestClosed)return;if(!window.confirm?.('¿Confirmas que no queda ninguna visita pendiente y quieres finalizar este servicio?'))return;saving=true;setBusy(closeRetry,true,'Finalizar servicio','Finalizando…');tell(reportStatus,'loading','Finalizando servicio…');try{const openLogs=await lilucSupabase.from('work_logs').select('id').eq('job_id',j.id).eq('worker_id',uid).is('ended_at',null);if(openLogs.error)throw openLogs.error;if(openLogs.data?.length)throw new Error('Existe un parte abierto.');await finalizeService(latestClosed.customer_rating);}catch(e){if(valid())tell(reportStatus,'error','El parte está guardado, pero no se ha finalizado el servicio: '+e.message);}finally{saving=false;if(valid())setBusy(closeRetry,false,'Finalizar servicio','');}};
+        closeRetry.onclick=async()=>{if(!valid()||saving||hasOpen||!latestClosed)return;if(!await window.lilucConfirm64({title:'Finalizar servicio',message:'¿Confirmas que no queda ninguna visita pendiente?',confirmLabel:'Finalizar servicio',service:numberText})||!valid())return;saving=true;setBusy(closeRetry,true,'Finalizar servicio','Finalizando…');tell(reportStatus,'loading','Finalizando servicio…');try{const openLogs=await lilucSupabase.from('work_logs').select('id').eq('job_id',j.id).eq('worker_id',uid).is('ended_at',null);if(openLogs.error)throw openLogs.error;if(openLogs.data?.length)throw new Error('Existe un parte abierto.');await finalizeService(latestClosed.customer_rating);}catch(e){if(valid())tell(reportStatus,'error','El parte está guardado, pero no se ha finalizado el servicio: '+e.message);}finally{saving=false;if(valid())setBusy(closeRetry,false,'Finalizar servicio','');}};
         form.onsubmit=async e=>{e.preventDefault();if(!valid()||saving||!hasOpen)return;if(!fields.description.value.trim()){showStep(1);tell(workMessage,'error','Describe el trabajo realizado.');return;}if(!rating.value){showStep(2);tell(signMessage,'error','Selecciona la valoración del cliente.');return;}if(!signed&&rating.value!=='Cliente ausente'){showStep(2);tell(signMessage,'error','Falta la firma del cliente.');return;}
           if(mediaBusy||mediaLoading){tell(signMessage,'error','Espera a que termine la subida de evidencias.');return;}
           const closeAfter=e.submitter===finish;const selected=closeAfter?finish:save;const selectedLabel=closeAfter?'Firmar y finalizar servicio':'Guardar parte (otra visita pendiente)';let persisted=false;
@@ -899,11 +908,17 @@ const lilucSupabase = window.supabase.createClient(
           }catch(e){if(valid()){if(persisted){tell(reportStatus,'error','Parte guardado correctamente. No se pudo finalizar el servicio: '+e.message+'. Puedes reintentar sin volver a firmar.');closeRetry.hidden=false;}else{tell(signMessage,'error','No se pudo guardar el parte: '+e.message);signMessage.scrollIntoView?.({block:'nearest'});}}}
           finally{saving=false;if(valid()){setBusy(selected,false,selectedLabel,'');for(const b of [finish,save,back,clear,next])b.disabled=false;for(const control of [...Object.values(fields),rating,dni])control.disabled=false;if(persisted)showStep(1,false);}}
         };
-        const stateDetails=el(detail,'details',undefined,'sync-details sync-state-disclosure');el(stateDetails,'summary','Modificar cita');detail.append(evidence,finishEntry,report,stateDetails,history);stateDetails.open=false;const statusForm=el(stateDetails,'form',undefined,'sync-state');const stateFields=el(statusForm,'div',undefined,'sync-fields');const state=field(stateFields,'status','Estado','select');const editStates=states.filter(v=>!['Operario en domicilio','Cliente no localizado'].includes(v));
-        options(state,editStates);if(!editStates.includes(j.status))opt(state,j.status,j.status);state.value=j.status;
-        el(statusForm,'p','Para informar llegada o cliente no localizado, utiliza la sección de intervenciones.','sync-note');const date=field(stateFields,'date','Fecha de cita','date');date.value=j.scheduled_date;const slot=field(stateFields,'time','Franja horaria','select');slots.forEach(v=>opt(slot,v,timeLabel(v)));if(!slots.includes(hour(j.scheduled_time)))opt(slot,hour(j.scheduled_time),hour(j.scheduled_time));slot.value=hour(j.scheduled_time);const saveState=button(statusForm,'Guardar estado y cita','sync-primary');saveState.type='submit';const stateMessage=feedback(statusForm);
-        statusForm.onsubmit=async e=>{e.preventDefault();if(!valid()||saveState.disabled)return;const changed=date.value!==j.scheduled_date||slot.value!==hour(j.scheduled_time);const next=changed?'Cita modificada':state.value;if(!next||!date.value||!slot.value)return;
-        if(['Operario en domicilio','Cliente no localizado'].includes(next)){tell(stateMessage,'error','Registra la intervención desde su apartado o selecciona otro estado.');return;}setBusy(saveState,true,'Guardar estado y cita','Guardando cambios…');tell(stateMessage,'loading','Guardando estado…');try{const {error}=await lilucSupabase.from('jobs').update({status:next,scheduled_date:date.value,scheduled_time:slot.value}).eq('id',j.id).eq('assigned_worker_id',uid).select('id').single();if(error)throw error;if(!valid())return;tell(msg,'success','✓ Estado y cita guardados.');status.textContent=compactStatus(next);status.dataset.tone=closed(next)?'success':next==='En curso'?'active':'info';rows=rows.map(r=>r.id===j.id?{...r,status:next,scheduled_date:date.value,scheduled_time:slot.value}:r);if(mode!=='lookup')stats(role,rows);render();tell(msg,'success','✓ Estado y cita guardados correctamente.');}catch(e){if(valid())tell(stateMessage,'error','No se pudo guardar: '+e.message);}finally{if(valid())setBusy(saveState,false,'Guardar estado y cita','');}};
+        stateDetails=el(detail,'details',undefined,'sync-details sync-state-disclosure');el(stateDetails,'summary','Modificar cita');detail.append(evidence,finishEntry,report,stateDetails,history);stateDetails.open=false;stateDetails.hidden=isWorking||isArrived;
+        const statusForm=el(stateDetails,'form',undefined,'sync-state');const stateFields=el(statusForm,'div',undefined,'sync-fields');
+        const state=field(stateFields,'status','Motivo','select');opt(state,'modify','Cambiar día u hora');opt(state,'no_contact','Cliente no localizado');
+        const date=field(stateFields,'date','Fecha de cita','date');date.value=j.scheduled_date;
+        const slot=field(stateFields,'time','Franja horaria','select');slots.forEach(v=>opt(slot,v,timeLabel(v)));if(!slots.includes(hour(j.scheduled_time)))opt(slot,hour(j.scheduled_time),hour(j.scheduled_time));slot.value=hour(j.scheduled_time);
+        const reason=field(statusForm,'reason','Comentario','textarea',false);reason.rows=2;reason.maxLength=1800;
+        const note=el(statusForm,'p','','sync-note');const saveState=button(statusForm,'Guardar cambio','sync-primary');saveState.type='submit';const stateMessage=feedback(statusForm);
+        function updateForm(){const no=state.value==='no_contact';reason.required=no;reason.placeholder=no?'Ej.: no contesta al teléfono':'Motivo del cambio (opcional)';note.textContent=no?'Registra el intento. Puedes mantener la cita o indicar otra fecha y franja para volver a intentar contactar. El plazo original seguirá activo.':'Selecciona la nueva fecha y franja acordadas con el cliente.';saveState.textContent=no?'Registrar cliente no localizado':'Guardar cambio';}
+        state.onchange=updateForm;updateForm();
+        statusForm.onsubmit=async e=>{e.preventDefault();if(!valid()||saveState.disabled||appointmentBusy||!statusForm.reportValidity())return;const changed=date.value!==j.scheduled_date||slot.value!==hour(j.scheduled_time);if(state.value==='modify'&&!changed){tell(stateMessage,'error','Selecciona una fecha o franja diferente.');return;}if(!slots.includes(slot.value)){tell(stateMessage,'error','Selecciona una franja válida.');return;}const no=state.value==='no_contact';const ok=await window.lilucConfirm64({title:no?'Cliente no localizado':'Modificar cita',icon:'calendar',message:no?'¿Registrar el intento de contacto?':'¿Confirmar la nueva cita acordada?',detail:dateLabel(date.value)+' · '+timeLabel(slot.value),confirmLabel:no?'Registrar intento':'Guardar cambio',service:numberText});if(ok&&valid())await saveAppointment(state.value,date.value,slot.value,reason.value,saveState,stateMessage);};
+
       }
     }
     const loaded=await load();
@@ -922,6 +937,7 @@ const lilucSupabase = window.supabase.createClient(
   // Keep the older test entry point but route it to the same synchronized screen.
   {const b=button(g('more'),'Servicios sincronizados','sync-secondary');b.dataset.syncEntry='1';b.onclick=()=>open();}
   {const b=button(g('more'),'Solicitudes y presupuestos','sync-secondary');b.onclick=()=>open('requests');}
+  {const b=button(g('navMore37'),'Nueva asistencia','liluc-menu-assist');b.hidden=window.proRole!=='worker';b.onclick=()=>{if(window.proRole!=='worker')return;g('navMore37').hidden=true;open('newRequest');};const prev=window.proRefresh;window.proRefresh=()=>{prev();b.hidden=window.proRole!=='worker';};}
   // The legacy simulation screens remain in the original backup, not in authenticated navigation.
   const previous=window.proRefresh;window.proRefresh=()=>{previous();const session=key();if(owner!==session){owner=session;statsEpoch++;statsPending=null;close();if(session){setStatsStatus('loading');metrics();}else setStatsStatus('idle');}if(viewOwner&&viewOwner===session&&!panel.hidden)hideOther(window.proRole);};
   window.addEventListener('focus',()=>{if(key()){if(autoRefresh)autoRefresh();else metrics();}});
@@ -1428,10 +1444,11 @@ const madridDay=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Madrid',ye
 const shiftKey=()=> 'pruebas-v63:liluc-gps-shift:'+owner()+':'+madridDay();
 const shiftState=()=>{try{return sessionStorage.getItem(shiftKey())}catch{return null}};
 const setShift=v=>{try{sessionStorage.setItem(shiftKey(),v)}catch{}};
-function start(){
- if(!owner()||active||stopTask||!inHours()||!shiftState()||shiftState()==='ended')return;
+let geoConsent64=false;
+async function start(){
+ if(geoConsent64||!owner()||active||stopTask||!inHours()||!shiftState()||shiftState()==='ended')return;
  if(!navigator.geolocation){note='Tu navegador no admite GPS';updateWidgets();return}
- if(!window.confirm('Compartir tu última ubicación con la oficina LiLuc para organizar servicios durante la jornada de prueba (08:00–20:00). Puedes parar cuando quieras. No se guarda una ruta; las posiciones caducan en 5 minutos. Solo funciona con la app abierta. Puedes pausarla en Mi perfil o finalizar jornada. ¿Activar?')){setShift('declined');note='Ubicación no autorizada';updateWidgets();return;}
+ const consentingOwner=owner();geoConsent64=true;let consent=false;try{consent=await window.lilucConfirm64({title:'Ubicación en jornada',icon:'pin',message:'¿Compartir tu última ubicación con la oficina LiLuc durante la jornada de prueba (08:00–20:00)?',detail:'Solo funciona con la app abierta. No se guarda una ruta; las posiciones caducan en 5 minutos. Puedes pausarla en Mi perfil o finalizar jornada.',confirmLabel:'Activar ubicación'});}finally{geoConsent64=false;}if(owner()!==consentingOwner||!inHours()||shiftState()==='ended')return;if(!consent){setShift('declined');note='Ubicación no autorizada';updateWidgets();return;}
  setShift('started');
  worker=owner();generation++;active=true;activeDay=madridDay();lastSent=0;note='Solicitando permiso y ubicación…';updateWidgets();watchGPS();
 }
@@ -1445,7 +1462,7 @@ function serviceGPS(j){if(!owner()||!j||j.scheduled_date!==madridDay())return;
 }
 window.lilucGeoOnWorkStart=serviceGPS;
 window.lilucGeoOnServiceAccepted=serviceGPS;
-window.lilucGeoEndShift=()=>{if(!owner()||!window.confirm('¿Finalizar jornada y dejar de compartir ubicación?'))return;setShift('ended');stop(true);};
+window.lilucGeoEndShift=async()=>{const uid=owner();if(!uid||!await window.lilucConfirm64({title:'Finalizar jornada',icon:'pin',message:'¿Finalizar jornada y dejar de compartir ubicación?',confirmLabel:'Finalizar jornada'})||owner()!==uid)return;setShift('ended');stop(true);};
 // Arrival is still valid when the GPS is unavailable; location is never silently activated.
 window.lilucGeoOnArrival=()=>{
  if(!active||!owner()||document.hidden||!inHours()||activeDay!==madridDay())return;
@@ -2116,7 +2133,8 @@ main:has(#home:not([hidden])){max-width:1480px!important;width:100%;padding:clam
 #syncPanel40[data-worker=true] .sync-upload-main,#syncPanel40[data-worker=true] .sync-finish-entry{display:block;width:100%;min-height:50px;margin:9px 0;color:#f5fbff;font-size:15px;font-weight:780;border-radius:10px}
 #syncPanel40[data-worker=true] .sync-upload-main{background:#20577e;border:1px solid #599bd0}
 #syncPanel40[data-worker=true] .sync-finish-entry{background:#206744;border:1px solid #72c38b}
-#syncPanel40[data-worker=true] .sync-upload-menu{display:grid;grid-template-columns:1fr;gap:7px;margin:8px 0;padding:8px;background:#142230;border:1px solid #435c72;border-radius:9px}
+#syncPanel40[data-worker=true] .sync-upload-menu[hidden]{display:none!important}
+#syncPanel40[data-worker=true] .sync-upload-menu:not([hidden]){display:grid;grid-template-columns:1fr;gap:7px;margin:8px 0;padding:8px;background:#142230;border:1px solid #435c72;border-radius:9px}
 #syncPanel40[data-worker=true] .sync-upload-menu button{min-height:46px;font-size:13px;width:100%;text-align:left}
 #syncPanel40[data-worker=true] section.sync-work-report:not([hidden]){display:block;padding:10px!important;scroll-margin-top:110px}
 #syncPanel40[data-worker=true] .sync-fast-finish{min-height:52px;font-weight:780}
@@ -2158,9 +2176,9 @@ main:has(#home:not([hidden])){max-width:1480px!important;width:100%;padding:clam
 #syncPanel40 .sync-push49-state[data-state=sent]{color:#85c9f3}
 #syncPanel40 .sync-push49-state[data-state=warning]{color:#ffd096}
 </style>
-<script src="./push-client.js"></script>
-<script src="./chat-client.js"></script>
-<script src="./contact-client.js?v=energia-2"></script>
+<script src="./push-client.js?v=645"></script>
+<script src="./chat-client.js?v=645"></script>
+<script src="./contact-client.js?v=645"></script>
 <style id="liluc-v60-ui">
 #home .office-search60{margin:0 0 16px}
 .liluc-search60{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;margin:10px 0 16px;min-width:0}
@@ -2187,7 +2205,7 @@ main:has(#home:not([hidden])){max-width:1480px!important;width:100%;padding:clam
 @media(max-width:900px){#home .office-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){#home .office-metric{padding:10px;min-height:110px}#home .office-icon60{width:24px;height:24px;flex-basis:24px;font-size:17px}#home .office-metric-label{font-size:13px;gap:5px}#home .office-nav60 strong{font-size:15px}.liluc-search60 input{padding:10px}.liluc-search60 button{padding:8px 12px}.inv60 .pay-form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
-<script src="./invoice-client.js?v=63-control"></script><script src="./assignment-client.js?v=63-estados-gps1"></script>
+<script src="./invoice-client.js?v=63-control"></script><script src="./assignment-client.js?v=645"></script>
 <script>document.getElementById("officePartsEntry60")?.addEventListener("click",()=>{if(window.proRole==="admin")window.lilucSyncOpen("parts")});</script><style id="liluc-v62-home">
 /* LiLuc · administración: jerarquía clara, sin cambiar el flujo de servicios. */
 #home .office-heading62{gap:16px;margin-bottom:16px;align-items:center}
@@ -2388,4 +2406,31 @@ body.control63 #home .geo-sidebar{min-width:0}
  body.control63 #home #geoOffice #geoMapWrap[data-expanded=true] #geoMap{height:auto;flex:1 1 0;min-height:0}
 }
 @media(max-width:799px),(max-height:449px){body.control63 #geoDrawer63,body.control63 #geoDrawerClose63{display:none!important}}
+</style>
+<style>
+.liluc-arrival64-dialog{box-sizing:border-box;width:min(360px,calc(100vw - 32px));max-width:100%;margin:auto;padding:20px;border:1px solid #40576b;border-radius:18px;background:#172331;color:#edf5fc;box-shadow:0 20px 70px #0009;font-family:inherit;text-align:left}
+.liluc-arrival64-dialog::backdrop{background:rgba(5,12,22,.72)}
+.liluc-arrival64-head{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.liluc-arrival64-mark{display:grid;place-items:center;width:42px;height:42px;flex:none;border-radius:12px;background:#203d55;color:#8acbff;font-size:25px;font-weight:700}
+.liluc-arrival64-head h2{font-size:19px;line-height:1.2;margin:0 0 4px;color:#fff}.liluc-arrival64-head small{color:#b0c1d2;font-size:13px}
+.liluc-arrival64-question{font-size:16px;font-weight:600;margin:0 0 8px}.liluc-arrival64-note{font-size:14px;line-height:1.45;color:#b0c1d2;margin:0 0 18px}
+.liluc-arrival64-actions{display:grid;grid-template-columns:1fr 1.4fr;gap:8px;border-top:1px solid #34495e;padding-top:14px}
+.liluc-arrival64-actions button{width:100%;min-height:44px;margin:0;padding:8px;border-radius:10px;font-size:14px;font-weight:650;line-height:1.2;white-space:normal}
+.liluc-arrival64-cancel{background:#243546!important;border:1px solid #53687b!important;color:#e3edf6!important}.liluc-arrival64-accept{background:#17649c!important;border:1px solid #63b2e8!important;color:white!important}
+</style><style id="liluc-v645-appointment">
+#syncPanel40[data-worker=true] .sync-appointment-actions64{display:grid;grid-template-columns:1fr;gap:6px;margin:0 10px 10px}
+#syncPanel40[data-worker=true] .sync-appointment-actions64[hidden]{display:none!important}
+#syncPanel40 .sync-appointment-actions64 button,#syncPanel40 .sync-contact-ok64{display:flex;align-items:center;text-align:left;gap:10px;width:100%;margin:0;min-height:44px;padding:8px 12px;border-radius:9px;font-size:14px;font-weight:720;line-height:1.25;color:#e9f4ff;background:#213b52;border:1px solid #507595}
+#syncPanel40 .sync-appointment-actions64 button:before,#syncPanel40 .sync-contact-ok64:before{content:'';flex:none;width:20px;height:20px;background:currentColor;mask:var(--liluc-icon645) center/contain no-repeat;-webkit-mask:var(--liluc-icon645) center/contain no-repeat}
+[data-icon="calendar"]{--liluc-icon645:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M16 3v4M8 3v4M3 10h18m5 5 2 2 4-4'/%3E%3C/svg%3E")}
+[data-icon="pin"]{--liluc-icon645:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round'%3E%3Cpath d='M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z'/%3E%3Ccircle cx='12' cy='10' r='2.5'/%3E%3C/svg%3E")}
+[data-icon="check"]{--liluc-icon645:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 12 5 5L20 6'/%3E%3C/svg%3E")}
+#syncPanel40 .sync-appointment-actions64 button:after{content:'›';font-size:22px;line-height:1;margin-left:auto;color:inherit;opacity:.85}
+#syncPanel40 .sync-appointment-actions64 button.sync-contact-confirm64,#syncPanel40 .sync-contact-ok64{background:#1b493b!important;border-color:#549c7b!important;color:#c1f2d2!important}
+#syncPanel40 .sync-appointment-actions64 button.sync-modify64{background:#1c2d3e!important;color:#c9deef!important;border-color:#455c71!important}
+#syncPanel40 .sync-appointment-actions64 .sync-feedback:empty{display:none!important}
+#syncPanel40 .sync-upcoming64{font-size:12px;padding:6px 9px;min-height:38px;white-space:nowrap}
+#syncPanel40[data-worker=true] .sync-state-disclosure:not([open]){display:none}
+#syncPanel40[data-worker=true] .sync-state-disclosure[open]{display:block;padding:11px}
+#syncPanel40 .sync-state-disclosure[hidden]{display:none!important}
 </style>

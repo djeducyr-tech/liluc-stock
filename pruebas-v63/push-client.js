@@ -32,7 +32,7 @@ const invoke=async(action,body={})=>{
   return result.data;
 };
 const create=(parent,tag,text,cls)=>{const a=document.createElement(tag);if(text!==undefined)a.textContent=text;if(cls)a.className=cls;parent.append(a);return a};
-const menu=byId('navMore37'),entry=create(menu,'button','🔔 Notificaciones push'),adminEntry=create(byId('more'),'button','🔔 Notificaciones push');adminEntry.type='button';entry.id='lilucPushMenu49';entry.type='button';
+const menu=byId('navMore37'),entry=create(menu,'button','🔔 Notificaciones push'),adminEntry=create(byId('more'),'button','🔔 Notificaciones push');adminEntry.type='button';const centerEntry=byId('geoOffice')?create(byId('geoOffice').querySelector('.geo-head-actions'),'button','Avisos push','office-link'):null;if(centerEntry){centerEntry.type='button';centerEntry.id='geoPush64';}entry.id='lilucPushMenu49';entry.type='button';
 const dialog=create(document.body,'dialog',undefined,'liluc-push-dialog49');dialog.id='lilucPushDialog49';dialog.setAttribute('aria-labelledby','pushTitle49');
 const title=create(dialog,'h3','Notificaciones push');title.id='pushTitle49';
 const details=create(dialog,'p','Avisos de servicios, respuestas de operarios, chat y plazos de contacto aunque la app esté cerrada.');
@@ -41,9 +41,9 @@ const buttons=create(dialog,'div',undefined,'liluc-push-actions49');
 const activate=create(buttons,'button','Activar notificaciones','liluc-push-primary49');activate.type='button';activate.disabled=true;
 const disable=create(buttons,'button','Desactivar en este dispositivo');disable.type='button';disable.hidden=true;
 const close=create(buttons,'button','Cerrar');close.type='button';
-const help=create(dialog,'small','En silencio, el iPhone vibra según Ajustes → Sonidos y vibraciones. El modo No molestar puede impedir los avisos.');
+const help=create(dialog,'small','Comprueba los permisos del navegador y del sistema. En Mac, activa los banners o alertas en Ajustes del Sistema → Notificaciones; un modo de concentración puede silenciarlos.');
 let registration=null,regPromise=null,publicKey=null,activeSub=null,owner='',generation=0,preparing=false,operation=false,registered=false,adminBusy=false;
-function paint(text,state){status.textContent=text;status.dataset.state=state;entry.textContent=registered?'🔔 Notificaciones activadas':'🔔 Notificaciones push';adminEntry.textContent=entry.textContent;}
+function paint(text,state){status.textContent=text;status.dataset.state=state;entry.textContent=registered?'🔔 Notificaciones activadas':'🔔 Notificaciones push';adminEntry.textContent=entry.textContent;if(centerEntry){centerEntry.textContent=registered?'🔔 Push activo':'🔔 Activar push';centerEntry.dataset.active=String(registered);}}
 function keyBytes(base64){const value=atob(base64.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-base64.length%4)%4));return Uint8Array.from(value,c=>c.charCodeAt(0));}
 async function getReg(){
   if(!capable())throw Error('El navegador no admite notificaciones push.');
@@ -99,7 +99,7 @@ async function prepare(){
   }catch(e){if(valid()){registered=false;paint(e.message||'No se pudo comprobar el estado. Cierra y vuelve a abrir esta ventana.','error');activate.disabled=true;}}
   finally{if(token===generation)preparing=false;}
 }
-entry.onclick=adminEntry.onclick=()=>{if(!hasAccount())return;menu.hidden=true;if(!dialog.open)dialog.showModal();prepare()};
+entry.onclick=adminEntry.onclick=()=>{if(!hasAccount())return;menu.hidden=true;if(!dialog.open)dialog.showModal();prepare()};if(centerEntry)centerEntry.onclick=()=>{if(isAdmin())adminEntry.click()};
 close.onclick=()=>dialog.close();
 activate.onclick=async()=>{
   if(!hasAccount()||owner!==window.proId||!publicKey||!registration||operation||!capable())return;

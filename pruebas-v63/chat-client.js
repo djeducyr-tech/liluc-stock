@@ -72,7 +72,7 @@ function unreadUI(){
  paintRole();
  const count=peers.reduce((sum,p)=>sum+(p.unread||0),0);
  banner.hidden=!current||!count||d.open;
- bannerText.textContent=count===1?'💬 Tienes un mensaje nuevo':'💬 '+count+' mensajes sin leer';
+ const unreadPeer=peers.find(p=>p.unread);bannerText.textContent=window.proRole==='admin'&&unreadPeer?(count===1?'Nuevo mensaje de '+(unreadPeer.name||'operario'):count+' mensajes sin leer · '+(unreadPeer.name||'operario')):count===1?'💬 Tienes un mensaje nuevo':'💬 '+count+' mensajes sin leer';
  for(const b of [...document.querySelectorAll('#navMore37 button,#more button')]){
    if(b.textContent.startsWith('Chat con Administración')||b.textContent.startsWith('Chat soporte')||b.textContent.startsWith('Comunicación interna'))b.textContent=(window.proRole==='worker'?'Chat soporte':'Comunicación interna')+(count?' ('+count+')':'');
  }
@@ -192,11 +192,11 @@ function sync(){
   if(id)setTimeout(()=>{if(identity()===id){loadPeers();if(pendingTarget){const t=pendingTarget;pendingTarget=null;open(t)}}},100)
  }
 }
-if('serviceWorker'in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data?.type==='liluc-chat-open49'&&uuid(e.data.peerId)){if(current)open(e.data.peerId);else pendingTarget=e.data.peerId}});
+if('serviceWorker'in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data?.type==='liluc-chat-refresh64'&&current){loadPeers();if(d.open)loadMessages();}if(e.data?.type==='liluc-chat-open49'&&uuid(e.data.peerId)){if(current)open(e.data.peerId);else pendingTarget=e.data.peerId}});
 const prev=window.proRefresh;window.proRefresh=()=>{prev();sync()};
 window.addEventListener('focus',()=>{sync();if(current){loadPeers();if(d.open){loadMessages();markVisible()}}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){sync();loadPeers();loadMessages();markVisible()}});
 setInterval(()=>{if(!document.hidden){sync();if(d.open){loadMessages();markVisible()}}},4000);
-setInterval(()=>{if(!document.hidden&&current)loadPeers()},12000);
+setInterval(()=>{if(!document.hidden&&current)loadPeers()},5000);
 sync();
 })();

@@ -140,6 +140,7 @@ window.addEventListener('focus',()=>{sync();refresh();tick()});
 window.addEventListener('liluc-sync-stats',()=>{if(owner)refresh()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){silence()}else{sync();refresh();tick()}});
 setInterval(()=>{sync();tick()},1000);
+window.lilucContact64={settled(jobId){for(const [id,r] of records)if(r.job_id===jobId)records.delete(id);if(current?.job===jobId)closeAlert();updateCards();refresh();}};
 setInterval(refresh,10000);
 sync();
 })();

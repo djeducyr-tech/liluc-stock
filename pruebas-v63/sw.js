@@ -6,8 +6,8 @@ self.addEventListener('activate',event=>event.waitUntil(self.clients.claim()));
 self.addEventListener('push',event=>{
   let payload={};try{payload=event.data?.json()||{}}catch{}
   const urgent=payload.urgent===true,jobId=validId(payload.jobId)?payload.jobId:null;
-  if(payload.kind==='assignment63'&&validId(payload.eventId)&&['accepted','rejected','started','arrival','near'].includes(payload.decision)){
-    const states={accepted:['Servicio aceptado','ha aceptado el servicio'],rejected:['Servicio rechazado','ha rechazado el servicio'],started:['Trabajo iniciado','ha iniciado el servicio'],arrival:['Llegada confirmada','ha confirmado la llegada al servicio'],near:['Cercanía al domicilio','está cerca de la dirección del servicio (pendiente de confirmar)']},state=states[payload.decision],n=typeof payload.serviceNumber==='string'&&/^\d{1,15}$/.test(payload.serviceNumber)?payload.serviceNumber.padStart(6,'0'):'',name=typeof payload.workerName==='string'?payload.workerName.slice(0,80):'Operario';
+  if(payload.kind==='assignment63'&&validId(payload.eventId)&&['accepted','rejected','started','arrival','near','confirmed','modified','no_contact','finished','finished_notes'].includes(payload.decision)){
+    const states={accepted:['Servicio aceptado','ha aceptado el servicio'],rejected:['Servicio rechazado','ha rechazado el servicio'],started:['Trabajo iniciado','ha iniciado el servicio'],arrival:['Llegada confirmada','ha confirmado la llegada al servicio'],near:['Cercanía al domicilio','está cerca de la dirección del servicio (pendiente de confirmar)'],confirmed:['Cita confirmada','ha confirmado la cita del servicio'],modified:['Cita modificada','ha modificado la cita del servicio'],no_contact:['Cliente no localizado','no ha localizado al cliente del servicio'],finished:['Servicio finalizado','ha finalizado el servicio'],finished_notes:['Finalizado con observaciones','ha finalizado con observaciones el servicio']},state=states[payload.decision],n=typeof payload.serviceNumber==='string'&&/^\d{1,15}$/.test(payload.serviceNumber)?payload.serviceNumber.padStart(6,'0'):'',name=typeof payload.workerName==='string'?payload.workerName.slice(0,80):'Operario';
     const options={body:name+' '+state[1]+(n?' '+n:'')+'.',icon:new URL('icon-192.png?v=logo-oficial2',root).href,badge:new URL('icon-192.png?v=logo-oficial2',root).href,tag:'liluc-assignment63-'+payload.eventId,renotify:false,silent:false,vibrate:[180,100,180],data:{kind:'assignment63',serviceNumber:n}};
     event.waitUntil(Promise.all([self.registration.showNotification('LiLuc · '+state[0],options),self.clients.matchAll({type:'window',includeUncontrolled:true}).then(clients=>clients.filter(c=>c.url.startsWith(root)).forEach(c=>c.postMessage({type:'liluc-assignment63-refresh'})))]));return;
   }
@@ -24,12 +24,14 @@ self.addEventListener('push',event=>{
     }));return;
   }
   if(payload.kind==='chat'&&validId(payload.peerId)&&validId(payload.messageId)){
-    event.waitUntil(self.registration.showNotification(urgent?'🚨 LiLuc · Mensaje urgente':'LiLuc · Nuevo mensaje',{
-      body:urgent?'Tienes un mensaje urgente. Abre LiLuc para responder.':'Tienes un nuevo mensaje en el chat de LiLuc.',
+    const admin=payload.toAdmin===true;
+    const show=self.registration.showNotification(admin?(urgent?'🚨 LiLuc · Respuesta urgente del operario':'LiLuc · Nuevo mensaje del operario'):(urgent?'🚨 LiLuc · Mensaje urgente':'LiLuc · Nuevo mensaje'),{
+      body:admin?'Tienes una respuesta en comunicación interna. Pulsa para abrir el chat.':urgent?'Tienes un mensaje urgente. Abre LiLuc para responder.':'Tienes un nuevo mensaje en el chat de LiLuc.',
       icon:new URL('icon-192.png?v=logo-oficial2',root).href,badge:new URL('icon-192.png?v=logo-oficial2',root).href,
-      tag:'liluc-chat-'+payload.messageId,renotify:urgent,silent:false,vibrate:urgent?[250,120,250,120,250]:[200,120,200],
+      tag:'liluc-chat-'+payload.messageId,renotify:urgent||admin,silent:false,requireInteraction:admin,vibrate:urgent||admin?[250,120,250,120,250]:[200,120,200],
       data:{kind:'chat',peerId:payload.peerId,messageId:payload.messageId}
-    }));return;
+    });
+    event.waitUntil(Promise.all([show,self.clients.matchAll({type:'window',includeUncontrolled:true}).then(clients=>clients.filter(c=>c.url.startsWith(root)).forEach(c=>c.postMessage({type:'liluc-chat-refresh64'})))]));return;
   }
   // Generic lock-screen message; personal customer details only inside authenticated app.
   const title=urgent?'🚨 LiLuc STOCK · Urgencia':'LiLuc STOCK · Nuevo servicio';
