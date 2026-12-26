@@ -6,7 +6,8 @@ const worker=()=>window.proRole==='worker'&&!!window.proId;
 const make=(parent,tag,text,cls)=>{const a=document.createElement(tag);if(text!==undefined)a.textContent=text;if(cls)a.className=cls;parent.append(a);return a};
 const button=(parent,text,cls)=>{const b=make(parent,'button',text,cls);b.type='button';return b};
 const number=v=>v==null?'—':String(v).padStart(6,'0');
-const label={accepted:'Aceptado',rejected:'Rechazado',pending:'Pendiente de respuesta'};
+const label={accepted:'Aceptado',rejected:'Rechazado',pending:'Pendiente de respuesta',started:'Trabajo iniciado',arrival:'En domicilio (confirmado)',near:'Cerca del domicilio · por confirmar'};
+const alertTitle={accepted:'✓ Servicio aceptado',rejected:'✕ Servicio rechazado',started:'🛠 Trabajo iniciado',arrival:'🏁 Llegada confirmada',near:'📍 Cercanía al domicilio'}
 const pushLabel={pending:'Push pendiente',sending:'Enviando push…',sent:'Push enviado',no_device:'Sin dispositivo push activo',failed:'No se pudo enviar el push',expired:'Aviso caducado'};
 const time=v=>new Date(v).toLocaleString('es-ES',{timeZone:'Europe/Madrid',dateStyle:'short',timeStyle:'short'});
 const monitor=()=>new URLSearchParams(location.search).get('control')==='1';
@@ -22,12 +23,29 @@ async function loadOffers(ids){
   for(const a of r?.offers||[])all.set(a.job_id,a);
  }return all;
 }
+function destinationCard(detail,j,valid){
+ const address=String(j.address||'').trim();if(!address||/(fictici|no acudir|sin direcci|prueba|pendiente)/i.test(address))return;
+ const box=make(detail,'details',undefined,'sync-details');
+ make(box,'summary','Punto de llegada GPS');
+ make(box,'p','Verifica las coordenadas del portal del cliente antes de introducirlas. LiLuc no enviará la dirección a un geocodificador externo. Dos lecturas precisas cercanas generarán un aviso; el operario confirma la llegada.');
+ const form=make(box,'form');form.className='sync-event-form';
+ const fields=make(form,'div',undefined,'sync-fields');
+ function coord(l,placeholder){const label=make(fields,'label',l),input=make(label,'input');input.type='number';input.step='any';input.required=true;input.placeholder=placeholder;return input;}
+ const lat=coord('Latitud','41.000000'),lng=coord('Longitud','1.000000');lat.min=-90;lat.max=90;lng.min=-180;lng.max=180;
+ const save=button(form,'Guardar punto verificado','sync-primary');save.type='submit';const clear=button(form,'Quitar punto','sync-secondary');clear.hidden=true;
+ const status=make(form,'small','');status.setAttribute('role','status');let loaded=false;
+ box.addEventListener('toggle',async()=>{if(!box.open||loaded||!valid())return;loaded=true;try{const r=await lilucSupabase.from('liluc_service_destinations63').select('latitude,longitude,address_snapshot').eq('job_id',j.id).maybeSingle();if(r.error)throw r.error;if(!valid())return;if(r.data?.address_snapshot===address){lat.value=r.data.latitude;lng.value=r.data.longitude;clear.hidden=false;status.textContent='Punto verificado guardado.';}else if(r.data){clear.hidden=false;status.textContent='La dirección ha cambiado. Verifica un punto nuevo.';}}catch{loaded=false;status.textContent='No se pudo consultar el punto.';}});
+ form.onsubmit=async e=>{e.preventDefault();if(!valid()||save.disabled||!form.reportValidity()||lat.value===''||lng.value==='')return;if(!confirm('¿Has comprobado que este punto corresponde al portal del cliente?'))return;
+ save.disabled=true;try{const r=await lilucSupabase.from('liluc_service_destinations63').upsert({job_id:j.id,address_snapshot:address,latitude:Number(lat.value),longitude:Number(lng.value),confirmed_at:new Date().toISOString()},{onConflict:'job_id'});if(r.error)throw r.error;status.textContent='Punto verificado guardado.';clear.hidden=false;}catch{status.textContent='No se pudo guardar el punto.';}finally{save.disabled=false}};
+ clear.onclick=async()=>{if(!valid()||save.disabled||!confirm('¿Quitar el punto de llegada?'))return;save.disabled=true;try{const r=await lilucSupabase.from('liluc_service_destinations63').delete().eq('job_id',j.id);if(r.error)throw r.error;lat.value=lng.value='';clear.hidden=true;status.textContent='Punto eliminado.';}catch{status.textContent='No se pudo eliminar.';}finally{save.disabled=false}};
+}
 function card({role,j,card,detail,titleArea,valid,reload,workers,closed}){
  const a=j.assignment63;
  if(!a){if(j.assignmentReady63===false&&!closed)make(titleArea,'small','Confirmación no disponible','assignment-status63');return false;}
  const badge=make(titleArea,'small',label[a.decision]||'Respuesta no disponible','assignment-status63');badge.dataset.decision=a.decision;
  if(a.decided_at)badge.title=time(a.decided_at);
  if(role==='admin'){
+   if(!closed)destinationCard(detail,j,valid);
    if(a.decision==='rejected'&&!closed&&!['En curso','Operario en domicilio'].includes(j.status)){
      const wrap=make(detail,'div',undefined,'assignment-actions63');
      make(wrap,'strong','Reasignar servicio rechazado');
@@ -60,13 +78,15 @@ function card({role,j,card,detail,titleArea,valid,reload,workers,closed}){
    try{
      const r=await invoke('decide',{offerId:a.id,decision});
      if(!r?.ok)throw Error('Respuesta no confirmada');
-     if(valid()){badge.textContent=label[decision];badge.dataset.decision=decision;status.textContent='Respuesta registrada. Actualizando…';await reload();}
+     if(valid()){badge.textContent=label[decision];badge.dataset.decision=decision;status.textContent='Respuesta registrada. Actualizando…';if(decision==='accepted')window.lilucGeoOnServiceAccepted?.(j);await reload();}
    }catch(e){if(valid()){status.textContent=e.message;yes.disabled=no.disabled=false}}
  }
  yes.onclick=()=>decide('accepted');no.onclick=()=>decide('rejected');
  return true;
 }
-window.lilucAssignment63={list:loadOffers,card};
+let lastDispatch=0,dispatching=false;
+async function dispatchStages(){if(!worker()||dispatching||Date.now()-lastDispatch<3000)return;dispatching=true;lastDispatch=Date.now();try{await invoke('stage_dispatch');}catch{}finally{dispatching=false}}
+window.lilucAssignment63={list:loadOffers,card,dispatchStages};
 const open=byId('geoOpen63'),full=byId('geoFull63'),clock=byId('controlClock63'),modeHead=byId('controlMonitorHead63'),brand=byId('brandHome63');
 const feed=byId('assignmentFeedRows63'),feedStatus=byId('assignmentFeedStatus63'),drawer=byId('geoDrawer63'),drawerClose=byId('geoDrawerClose63');
 let drawerOpen=false;
@@ -82,7 +102,7 @@ function applyMode(){
  const active=admin()&&monitor();document.body.classList.toggle('control63',active);
  brand.disabled=!admin();open.hidden=active;modeHead.hidden=!active;full.hidden=!active||!document.documentElement.requestFullscreen;
  byId('geoMapHelp63').textContent=active?'Ubicación y disponibilidad del equipo en jornada.':'Pulsa sobre el mapa para comparar distancias al nuevo servicio. Los libres se muestran primero.';
- if(!active)drawerOpen=false;paintDrawer();if(active)measureHeader();document.title=active?'LiLuc · Monitor panorámico V63':'LiLuc Stock · Professional · Pruebas V63';updateClock();
+ if(!active)drawerOpen=false;paintDrawer();if(active)measureHeader();document.title=active?'LiLuc · Monitor panorámico V63.1':'LiLuc Stock · Professional · Pruebas V63.1';updateClock();
 }
 brand.onclick=()=>{
  if(!admin())return;
@@ -102,7 +122,7 @@ full.onclick=async()=>{if(!admin()||!monitor())return;try{if(document.fullscreen
 document.addEventListener('fullscreenchange',()=>{full.textContent=document.fullscreenElement?'Salir de pantalla completa':'Pantalla completa';window.dispatchEvent(new Event('resize'))});
 function toast(e){
  const t=make(toastArea,'article',undefined,'assignment-toast63');t.dataset.decision=e.decision;
- const badge=make(t,'div',undefined,'assignment-toast-title63');make(badge,'strong',e.decision==='accepted'?'✓ Servicio aceptado':'✕ Servicio rechazado');
+ const badge=make(t,'div',undefined,'assignment-toast-title63');make(badge,'strong',alertTitle[e.decision]||'Actividad del servicio');
  const dismiss=button(badge,'×','assignment-dismiss63');dismiss.setAttribute('aria-label','Cerrar aviso');dismiss.onclick=()=>t.remove();
  make(t,'p',(e.worker_name||'Operario')+' · '+number(e.service_number));
  make(t,'small',time(e.decided_at));while(toastArea.children.length>4)toastArea.firstElementChild.remove();
@@ -111,7 +131,7 @@ function toast(e){
 let owner='',seen=new Set(),started=0,reading=false,generation=0,lastPaint='';
 function repaint(rows){
  const data=JSON.stringify(rows.slice(0,8));if(data===lastPaint)return;lastPaint=data;feed.replaceChildren();
- if(!rows.length){make(feed,'p','Todavía no hay respuestas registradas.','assignment-empty63');return;}
+ if(!rows.length){make(feed,'p','Todavía no hay actividad registrada.','assignment-empty63');return;}
  for(const e of rows.slice(0,8)){
   const line=make(feed,'article',undefined,'assignment-feed-item63');line.dataset.decision=e.decision;
   const top=make(line,'div',undefined,'assignment-feed-line63');make(top,'strong',e.worker_name||'Operario');make(top,'span',number(e.service_number),'assignment-number63');

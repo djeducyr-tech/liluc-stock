@@ -54,15 +54,15 @@ async function workerAuth(req:Request){
   return {id:data.user.id,role:p.data.role,session};
 }
 
-const offers="liluc_assignment_offers63", bindings="liluc_assignment_devices63";
+const offers="liluc_assignment_offers63", stages="liluc_stage_events63", bindings="liluc_assignment_devices63";
 const labels="id,job_id,worker_id,decision,decided_at,offered_at,active";
-async function deliver(id:string){
- const due=await db.from(offers).select("*").eq("id",id).in("push_state",["pending","sending"]).lt("attempts",4).lte("next_attempt_at",new Date().toISOString()).maybeSingle();
+async function deliver(id:string,table:string=offers){
+ const due=await db.from(table).select("*").eq("id",id).in("push_state",["pending","sending"]).lt("attempts",4).lte("next_attempt_at",new Date().toISOString()).maybeSingle();
  if(due.error||!due.data)return;
  const e=due.data, attempt=e.attempts+1;
- const claim=await db.from(offers).update({push_state:"sending",attempts:attempt,next_attempt_at:new Date(Date.now()+90000).toISOString()}).eq("id",id).eq("push_state",e.push_state).eq("attempts",e.attempts).select("id").maybeSingle();
+ const claim=await db.from(table).update({push_state:"sending",attempts:attempt,next_attempt_at:new Date(Date.now()+90000).toISOString()}).eq("id",id).eq("push_state",e.push_state).eq("attempts",e.attempts).select("id").maybeSingle();
  if(claim.error||!claim.data)return;
- const finish=(values:any)=>db.from(offers).update(values).eq("id",id).eq("push_state","sending").eq("attempts",attempt);
+ const finish=(values:any)=>db.from(table).update(values).eq("id",id).eq("push_state","sending").eq("attempts",attempt);
  const retry=()=>finish({push_state:attempt>=4?"failed":"pending",next_attempt_at:new Date(Date.now()+60000*attempt).toISOString()});
  try{
    const d=await db.rpc("liluc_assignment_admin_devices63");
@@ -90,11 +90,17 @@ async function deliver(id:string){
    await finish({push_state:expired===d.data.length?"no_device":"failed"});
  }catch{await retry().catch(()=>{})}
 }
-async function dispatch(){
- const due=await db.from(offers).select("id").in("push_state",["pending","sending"]).lt("attempts",4).lte("next_attempt_at",new Date().toISOString()).gte("decided_at",new Date(Date.now()-86400000).toISOString()).order("decided_at").limit(6);
+async function dispatchQueue(table:string,workerId?:string){
+ let query=db.from(table).select("id").in("push_state",["pending","sending"]).lt("attempts",4).lte("next_attempt_at",new Date().toISOString()).gte("decided_at",new Date(Date.now()-86400000).toISOString()).order("decided_at").limit(6);
+ if(workerId)query=query.eq("worker_id",workerId);
+ const due=await query;
  if(due.error)throw Error("queue");
- for(let i=0;i<(due.data||[]).length;i+=2)await Promise.all(due.data.slice(i,i+2).map((e:any)=>deliver(e.id)));
- return respond({ok:true,processed:due.data?.length||0});
+ for(let i=0;i<(due.data||[]).length;i+=2)await Promise.all(due.data.slice(i,i+2).map((e:any)=>deliver(e.id,table)));
+ return due.data?.length||0;
+}
+async function dispatch(){
+ const [assignments,serviceStages]=await Promise.all([dispatchQueue(offers),dispatchQueue(stages)]);
+ return respond({ok:true,processed:assignments+serviceStages});
 }
 Deno.serve(async(req:Request)=>{
  if(url.replace(/\/$/,"")!==expectedProject)return respond({error:"Entorno incorrecto"},503);
@@ -131,8 +137,15 @@ Deno.serve(async(req:Request)=>{
    const r=await q;if(r.error)throw Error("list");return respond({offers:r.data||[]});
   }
   if(b.action==="recent"&&user.role==="admin"){
-   const r=await db.from(offers).select("id,job_id,worker_id,worker_name,service_number,decision,decided_at,push_state").not("decided_at","is",null).order("decided_at",{ascending:false}).order("id",{ascending:false}).limit(100);
-   if(r.error)throw Error("recent");return respond({events:r.data||[]});
+   const columns="id,job_id,worker_id,worker_name,service_number,decision,decided_at,push_state";
+   const [r,t]=await Promise.all([db.from(offers).select(columns).not("decided_at","is",null).order("decided_at",{ascending:false}).order("id",{ascending:false}).limit(100),db.from(stages).select(columns).order("decided_at",{ascending:false}).order("id",{ascending:false}).limit(100)]);
+   if(r.error||t.error)throw Error("recent");return respond({events:[...(r.data||[]),...(t.data||[])].sort((a,b)=>Date.parse(b.decided_at)-Date.parse(a.decided_at)).slice(0,100)});
+  }
+  if(b.action==="stage_dispatch"&&user.role==="worker"){
+   const task=dispatchQueue(stages,user.id).catch(()=>0);
+   const runtime=(globalThis as any).EdgeRuntime;
+   if(runtime?.waitUntil)runtime.waitUntil(task);else await task;
+   return respond({ok:true});
   }
   if(b.action==="decide"&&user.role==="worker"){
    if(!uuid(b.offerId)||!["accepted","rejected"].includes(b.decision))return respond({error:"Respuesta inválida"},400);

@@ -1,4 +1,4 @@
-<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="manifest" href="./manifest.webmanifest"><script src="./gps-client.js?v=external-63-clean"></script><meta name="theme-color" content="#171c22"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="LiLuc V63"><link rel="apple-touch-icon" href="./icon-192.png?v=logo-oficial2"><link rel="icon" href="./icon-512.png?v=logo-oficial2"><link rel="apple-touch-icon" href="./icon-512.png?v=logo-oficial2"><title>LiLuc Stock · Professional · Pruebas V63</title><style>*{box-sizing:border-box}body{font:16px system-ui;background:#f1f2f3;color:#222;margin:0}header{background:#242629;color:white;padding:22px}main{max-width:850px;margin:auto;padding:16px}section{background:white;border-radius:12px;padding:16px;margin-bottom:16px}input,select,button{font:inherit;padding:10px;border:1px solid #bbb;border-radius:7px;max-width:100%;margin:4px 0}input,select{width:100%}button{background:#292b2e;color:white;cursor:pointer}label{display:block;margin-top:8px}canvas{width:100%;height:130px;border:1px solid #aaa;touch-action:none;background:white}small{color:#666}.item{padding:10px 0;border-bottom:1px solid #ddd}.warn{color:#a34800}h2{font-size:19px}nav button{margin-right:5px}img{max-width:150px;border:1px solid #ddd}</style><header><button type="button" class="brand-home63" id="brandHome63" aria-label="Volver a Inicio" disabled><img class="brand" src="./icon-512.png?v=logo-oficial2" alt=""><span class="brand-copy63"><b>LiLuc STOCK</b><small>Reformas y Soluciones del hogar</small></span></button><span class="test">PRUEBAS · V63</span></header><main hidden><section id="home" class="office-dashboard" hidden>
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="manifest" href="./manifest.webmanifest"><script src="./gps-client.js?v=external-63-clean"></script><meta name="theme-color" content="#171c22"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="LiLuc V63"><link rel="apple-touch-icon" href="./icon-192.png?v=logo-oficial2"><link rel="icon" href="./icon-512.png?v=logo-oficial2"><link rel="apple-touch-icon" href="./icon-512.png?v=logo-oficial2"><title>LiLuc Stock · Professional · Pruebas V63</title><style>*{box-sizing:border-box}body{font:16px system-ui;background:#f1f2f3;color:#222;margin:0}header{background:#242629;color:white;padding:22px}main{max-width:850px;margin:auto;padding:16px}section{background:white;border-radius:12px;padding:16px;margin-bottom:16px}input,select,button{font:inherit;padding:10px;border:1px solid #bbb;border-radius:7px;max-width:100%;margin:4px 0}input,select{width:100%}button{background:#292b2e;color:white;cursor:pointer}label{display:block;margin-top:8px}canvas{width:100%;height:130px;border:1px solid #aaa;touch-action:none;background:white}small{color:#666}.item{padding:10px 0;border-bottom:1px solid #ddd}.warn{color:#a34800}h2{font-size:19px}nav button{margin-right:5px}img{max-width:150px;border:1px solid #ddd}</style><header><button type="button" class="brand-home63" id="brandHome63" aria-label="Volver a Inicio" disabled><img class="brand" src="./icon-512.png?v=logo-oficial2" alt=""><span class="brand-copy63"><b>LiLuc STOCK</b><small>Reformas y Soluciones del hogar</small></span></button><span class="test">PRUEBAS · V63.1</span></header><main hidden><section id="home" class="office-dashboard" hidden>
   <div class="office-heading office-heading62">
     <div><h2>Inicio</h2><p id="officeDate" class="office-date"></p></div>
     <button type="button" class="office-create" data-office="new-service">＋ Nuevo servicio</button>
@@ -68,7 +68,7 @@
    <p class="geo-help" id="geoMapHelp63">Pulsa sobre el mapa para comparar distancias al nuevo servicio. Los libres se muestran primero.</p>
    <p id="geoAvailabilityNotice" class="geo-help" role="status" aria-live="polite"></p>
    <div id="geoTarget" class="geo-target" hidden><span>Nuevo servicio marcado</span><button type="button" id="geoClear" class="office-link">Quitar</button></div>
-   <div id="geoPeople" class="geo-people"></div><section id="assignmentFeed63" class="assignment-feed63"><div class="assignment-feed-head63"><h4>Respuestas de servicios</h4><small id="assignmentFeedStatus63">Consultando…</small></div><div id="assignmentFeedRows63"></div></section>
+   <div id="geoPeople" class="geo-people"></div><section id="assignmentFeed63" class="assignment-feed63"><div class="assignment-feed-head63"><h4>Actividad de servicios</h4><small id="assignmentFeedStatus63">Consultando…</small></div><div id="assignmentFeedRows63"></div></section>
   </div>
  </div>
  <div class="geo-status-legend" aria-label="Disponibilidad de operarios"><span style="--state:#41c985">LIBRE</span><span style="--state:#258be4">En domicilio</span><span style="--state:#e4a82e">Trabajando</span><span style="--state:#ad9cf2">Reservado</span><span style="--state:#8794a2">Por verificar / fuera de horario</span></div><small class="geo-disclaimer">GPS durante la jornada (08:00–20:00), con permiso y la app abierta. No se guarda la ruta. La ubicación caduca tras 5 minutos. El estado LIBRE se calcula según la agenda y partes, no por el GPS; confirma la disponibilidad real y el trayecto antes de asignar. Distancias en línea recta.</small>
@@ -610,12 +610,12 @@ const lilucSupabase = window.supabase.createClient(
       const historyStatus=feedback(history);
       const reloadHistory=button(history,'Actualizar historial');
       const visibleEvents=()=>valid()&&expandedId===j.id;
-      let eventBusy=false,historyBusy=false,arrivalTimeLabel=null;
+      let eventBusy=false,historyBusy=false,arrivalTimeLabel=null,arrivalButton=null;
       const isArrived=j.status==='Operario en domicilio';let progress=null;
       if(quick){
 
         progress=el(detail,'div',undefined,'sync-service-progress');detail.insertBefore(progress,facts);el(progress,'strong','Estado del servicio');
-        const stages=el(progress,'div',undefined,'sync-stages');const entries=[['Asignado',true],['En curso',j.status==='En curso'||openLogIds.has(j.id)],['Finalizado',false]];
+        const stages=el(progress,'div',undefined,'sync-stages');const entries=[['Asignado',true],['Llegada',isArrived],['En curso',j.status==='En curso'||openLogIds.has(j.id)],['Finalizado',false]];
         for(const [text,done] of entries){const stage=el(stages,'span',text,'sync-stage');stage.dataset.done=String(done);if(text==='En curso')progress.workStage=stage;if(text==='Llegada')progress.arrivalStage=stage;}
         progress.currentStatus=el(progress,'small','Estado confirmado: '+(openLogIds.has(j.id)||j.status==='En curso'?'Trabajando':compactStatus(j.status)),'sync-current-status');
       }
@@ -627,7 +627,7 @@ const lilucSupabase = window.supabase.createClient(
           if(error)throw error;if(!visibleEvents())return;
           timeline.replaceChildren();
           const latest=(data||[]).find(record=>record.kind==='arrival'&&record.visit_date===j.scheduled_date&&hour(record.visit_time)===hour(j.scheduled_time));
-          if(latest){const time=new Date(latest.logged_at).toLocaleTimeString('es-ES',{timeZone:'Europe/Madrid',hour:'2-digit',minute:'2-digit'});if(arrivalTimeLabel)arrivalTimeLabel.textContent=latest.author_name+' · '+time;if(progress?.arrivalStage){progress.arrivalStage.dataset.done='true';progress.arrivalStage.textContent='Llegada '+time;}}
+          if(latest){if(arrivalButton)arrivalButton.hidden=true;const time=new Date(latest.logged_at).toLocaleTimeString('es-ES',{timeZone:'Europe/Madrid',hour:'2-digit',minute:'2-digit'});if(arrivalTimeLabel)arrivalTimeLabel.textContent=latest.author_name+' · '+time;if(progress?.arrivalStage){progress.arrivalStage.dataset.done='true';progress.arrivalStage.textContent='Llegada '+time;}}
           const titles={arrival:'Llegada confirmada',no_contact:'Cliente no localizado',note:'Nota de intervención'};
           for(const record of data||[]){
             const entry=el(timeline,'article',undefined,'sync-event');
@@ -646,12 +646,14 @@ const lilucSupabase = window.supabase.createClient(
       history.ontoggle=()=>{if(history.open&&visibleEvents()){historyOpenId=j.id;readHistory();}else if(historyOpenId===j.id&&!history.open)historyOpenId=null;};
       async function recordEvent(kind,comment,control){
         if(!eventsReady||!visibleEvents()||eventBusy||loading)return;
-        if(!['note','no_contact'].includes(kind))return;
-        if(!comment.trim()){tell(actionMessage,'error','Escribe un comentario antes de guardar.');return;}
+        if(!['note','no_contact','arrival'].includes(kind))return;
+        if(kind==='arrival'&&role!=='worker')return;
+        if(kind!=='arrival'&&!comment.trim()){tell(actionMessage,'error','Escribe un comentario antes de guardar.');return;}
         eventBusy=true;control.disabled=true;control.setAttribute('aria-busy','true');tell(actionMessage,'loading','Registrando intervención…');
         try {
           const {error}=await lilucSupabase.from('liluc_service_events').insert({job_id:j.id,kind,comment:comment.trim()});
           if(error)throw error;if(!valid())return;
+          if(kind==='arrival'){window.lilucGeoOnArrival?.();window.lilucAssignment63?.dispatchStages();}
           historyOpenId=j.id;expandedId=j.id;
           
           const refreshed=await load();
@@ -672,8 +674,13 @@ const lilucSupabase = window.supabase.createClient(
           const comment=field(form,'event_comment','Comentario','textarea');comment.maxLength=2000;comment.rows=3;comment.placeholder='Describe lo sucedido o qué queda pendiente.';
           const save=button(form,'Registrar intervención','sync-primary');save.type='submit';form.onsubmit=e=>{e.preventDefault();return recordEvent(kind.value,comment.value,save);};
         }
-        if(role==='worker'&&!closed(j.status)&&!isArrived&&j.status!=='En curso'){
-          const noContact=button(visits,'Cliente no localizado','sync-secondary');
+        if(role==='worker'&&!closed(j.status)&&!isArrived){
+          const realAddress=String(j.address||'').trim()&&!/(fictici|no acudir|sin direcci|prueba|pendiente)/i.test(j.address||'');
+          if(realAddress){
+            const arrive=arrivalButton=button(visits,'🏁 Confirmar llegada al domicilio','sync-arrival');
+            arrive.onclick=()=>{if(confirm('¿Estás en la dirección del cliente? Esta confirmación se enviará a la oficina.'))recordEvent('arrival','Llegada confirmada por el operario.',arrive)};
+          }
+          const noContact=button(visits,'Cliente no localizado','sync-secondary');noContact.hidden=j.status==='En curso'||openLogIds.has(j.id);
           noContact.onclick=()=>{history.open=true;historyOpenId=j.id;const kind=history.querySelector('[name="event_kind"]');const comment=history.querySelector('[name="event_comment"]');if(kind)kind.value='no_contact';if(comment)comment.focus();readHistory();};
         }
         if(history.open&&visibleEvents())readHistory();
@@ -683,7 +690,7 @@ const lilucSupabase = window.supabase.createClient(
         if(!valid()||control.disabled)return false;setBusy(control,true,label,'Registrando inicio…');tell(actionMessage,'loading','Guardando inicio…');
         try{let {data,error}=await lilucSupabase.from('work_logs').select('id').eq('job_id',j.id).eq('worker_id',uid).is('ended_at',null);if(!valid())return false;if(error)throw error;
           if(!data.length){({error}=await lilucSupabase.from('work_logs').insert({job_id:j.id,worker_id:uid,started_at:new Date().toISOString()}));if(error)throw error;}
-          if(valid()){tell(actionMessage,'success',data.length?'Ya existe un parte abierto.':'✓ Inicio registrado.');onWorkStarted?.();if(role==='worker')window.lilucGeoOnWorkStart?.();}return true;
+          if(valid()){tell(actionMessage,'success',data.length?'Ya existe un parte abierto.':'✓ Inicio registrado.');onWorkStarted?.();if(role==='worker'){window.lilucGeoOnWorkStart?.(j);window.lilucAssignment63?.dispatchStages();}}return true;
         }catch(e){if(valid())tell(actionMessage,'error','No se pudo registrar el inicio: '+e.message);return false;}finally{if(valid())setBusy(control,false,label,'');}
       }
       // Work evidence lives in its own disclosure; no extra controls in the compact list.
@@ -1407,7 +1414,7 @@ async function publish(pos,source='jornada',force=false){
  if(inflight){if(!force)return false;await inflight.catch(()=>{});if(!active||generation!==token||owner()!==uid||document.hidden||!inHours()||activeDay!==madridDay())return false}
  if(!force&&Date.now()-lastSent<30000)return false;
  const work=(async()=>{
-   try{const r=await lilucSupabase.from(table).upsert({worker_id:uid,latitude:lat,longitude:lon,accuracy_m:acc,source},{onConflict:'worker_id'});if(r.error)throw r.error;if(generation!==token||owner()!==uid||!active)return false;lastSent=Date.now();note='Compartiendo · '+fmtTime(lastSent)+' · precisión ±'+Math.round(acc)+' m';updateWidgets();return true}
+   try{const r=await lilucSupabase.from(table).upsert({worker_id:uid,latitude:lat,longitude:lon,accuracy_m:acc,source},{onConflict:'worker_id'});if(r.error)throw r.error;if(generation!==token||owner()!==uid||!active)return false;lastSent=Date.now();window.lilucAssignment63?.dispatchStages();note='Compartiendo · '+fmtTime(lastSent)+' · precisión ±'+Math.round(acc)+' m';updateWidgets();return true}
    catch{if(generation===token&&owner()===uid){note='No se pudo actualizar · la oficina verá la última posición solo si sigue vigente';updateWidgets()}return false}
  })();inflight=work;try{return await work}finally{if(inflight===work)inflight=null}
 }
@@ -1431,7 +1438,13 @@ function start(){
 window.lilucGeoWorkerWidget=(parent)=>{
  if(!owner()||!shiftState())return;const root=make(parent,'div',undefined,'geo-worker-widget'),copy=make(root,'div');make(copy,'strong','Privacidad de jornada','geo-worker-title');const info=make(copy,'small',note);const toggle=make(root,'button','Reanudar ubicación');toggle.type='button';toggle.onclick=()=>{if(active){setShift('stopped');stop(true)}else if(shiftState()!=='ended')start()};widgets.add({root,info,toggle});updateWidgets();
 };
-window.lilucGeoOnWorkStart=()=>{if(!owner()||active||shiftState())return;setShift('eligible');if(inHours())start();else{note='Fuera del horario de ubicación (08:00–20:00)';updateWidgets()}};
+function serviceGPS(j){if(!owner()||!j||j.scheduled_date!==madridDay())return;
+ if(active){if(inHours()&&!document.hidden){const token=generation;navigator.geolocation.getCurrentPosition(p=>{if(token===generation)publish(p,'jornada',true)},e=>{if(token===generation)failure(e)},{enableHighAccuracy:true,maximumAge:0,timeout:12000});}return;}
+ if(shiftState()&&shiftState()!=='eligible')return;
+ setShift('eligible');if(inHours()&&!document.hidden)start();else{note='Fuera del horario de ubicación (08:00–20:00)';updateWidgets();}
+}
+window.lilucGeoOnWorkStart=serviceGPS;
+window.lilucGeoOnServiceAccepted=serviceGPS;
 window.lilucGeoEndShift=()=>{if(!owner()||!window.confirm('¿Finalizar jornada y dejar de compartir ubicación?'))return;setShift('ended');stop(true);};
 // Arrival is still valid when the GPS is unavailable; location is never silently activated.
 window.lilucGeoOnArrival=()=>{
@@ -1442,7 +1455,7 @@ window.lilucGeoOnArrival=()=>{
 const logout=g('logoutButton'),originalLogout=logout.onclick;
 logout.onclick=async()=>{if(owner()){await Promise.race([stop(true),new Promise(resolve=>setTimeout(resolve,3000))])}return originalLogout()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden){endWatch();if(active){note='Actualización en pausa mientras la app está oculta';updateWidgets()}}else if(active){if(!inHours()||activeDay!==madridDay())stop(true);else watchGPS()}});
-setInterval(()=>{if(!active)return;if(!inHours()||activeDay!==madridDay()){stop(true);return}if(!document.hidden){watchGPS();const token=generation;navigator.geolocation.getCurrentPosition(p=>{if(token===generation)publish(p)},e=>{if(token===generation)failure(e)},{enableHighAccuracy:true,maximumAge:10000,timeout:12000})}},45000);
+setInterval(()=>{if(!active){if(owner()&&shiftState()==='eligible'&&inHours()&&!document.hidden)start();return;}if(!inHours()||activeDay!==madridDay()){stop(true);return}if(!document.hidden){watchGPS();const token=generation;navigator.geolocation.getCurrentPosition(p=>{if(token===generation)publish(p)},e=>{if(token===generation)failure(e)},{enableHighAccuracy:true,maximumAge:10000,timeout:12000})}},45000);
 // Map presentation only. Supabase GPS sharing, authentication and permissions are unchanged.
 const office=g('geoOffice'),list=g('geoPeople'),status=g('geoOfficeStatus'),mapMessage=g('geoMapMessage'),modeBtn=g('geoMode'),expandBtn=g('geoExpand'),mapWrap=g('geoMapWrap');
 const area=[1.5736,41.1947],emptyGeo=()=>({type:'FeatureCollection',features:[]});
@@ -1473,7 +1486,7 @@ const startMinute=t=>{const x=String(t||'').slice(0,5);if(!/^(?:08|10|12|14|16|1
 const slotLabel=m=>String(Math.floor(m/60)).padStart(2,'0')+':00';
 const availabilityFresh=()=>teamLoaded&&agendaOK&&checkedDay===madridDay()&&Date.now()-checkedAt<60000;
 function availability(r){
- if(r.state==='En curso')return {key:'working',label:'Trabajando',detail:'Parte o servicio en curso'};
+ if(r.state==='En curso')return {key:'working',label:r.arrivedToday?'Trabajando · En domicilio':'Trabajando',detail:r.arrivedToday?'Llegada confirmada hoy · parte en curso':'Parte o servicio en curso'};
  if(r.state==='Operario en domicilio')return {key:'arrived',label:'En domicilio',detail:'Llegada registrada; servicio sin finalizar'};
  if(!availabilityFresh())return {key:'unknown',label:'Por verificar',detail:'Agenda o partes sin verificar'};
  if(!inHours())return {key:'off',label:'Fuera de horario',detail:'Horario de referencia: 08:00–20:00'};
@@ -1633,12 +1646,13 @@ async function readOffice(){
  const valid=()=>admin()===uid&&officeEpoch===token;
  const task=(async()=>{
   try{
-   const [p,l,j,activeJobs,logs]=await Promise.all([
+   const [p,l,j,activeJobs,logs,arrivals]=await Promise.all([
     safeRead(lilucSupabase.from('profiles').select('id,full_name',{count:'exact'}).eq('role','worker')),
     safeRead(lilucSupabase.from(table).select('worker_id,latitude,longitude,accuracy_m,source,updated_at,expires_at',{count:'exact'})),
     safeRead(lilucSupabase.from('jobs').select('id,assigned_worker_id,status,scheduled_time',{count:'exact'}).eq('scheduled_date',day)),
     safeRead(lilucSupabase.from('jobs').select('id,assigned_worker_id,status',{count:'exact'}).in('status',['En curso','Operario en domicilio'])),
-    safeRead(lilucSupabase.from('work_logs').select('job_id,worker_id',{count:'exact'}).is('ended_at',null))
+    safeRead(lilucSupabase.from('work_logs').select('job_id,worker_id',{count:'exact'}).is('ended_at',null)),
+     safeRead(lilucSupabase.from('liluc_service_events').select('job_id,author_id,visit_time',{count:'exact'}).eq('kind','arrival').eq('visit_date',day))
    ]);
    if(!valid())return;
    teamLoaded=true;teamError=!p;agendaOK=!!(p&&j&&activeJobs&&logs);gpsOK=!!l;checkedDay=day;checkedAt=Date.now();
@@ -1646,7 +1660,9 @@ async function readOffice(){
    for(const x of [...(j?.data||[]),...(activeJobs?.data||[])]){if(x.status==='En curso'||(x.status==='Operario en domicilio'&&!states.has(x.assigned_worker_id)))states.set(x.assigned_worker_id,x.status)}
    for(const x of logs?.data||[])if(x.worker_id&&x.job_id)states.set(x.worker_id,'En curso');
    for(const x of j?.data||[]){if(!bookings.has(x.assigned_worker_id))bookings.set(x.assigned_worker_id,[]);bookings.get(x.assigned_worker_id).push(x)}
-   rows=(p?.data||[]).map(x=>({id:x.id,name:x.full_name||'Operario',location:loc.get(x.id),state:states.get(x.id)||null,jobs:bookings.get(x.id)||[]}));
+   const todayJobs=new Map((j?.data||[]).filter(job=>!closedJob(job.status)).map(job=>[job.id,job]));
+   const arrivedToday=new Set((arrivals?.data||[]).filter(e=>{const job=todayJobs.get(e.job_id);return job&&job.assigned_worker_id===e.author_id&&String(job.scheduled_time).slice(0,5)===String(e.visit_time).slice(0,5)}).map(e=>e.author_id));
+   rows=(p?.data||[]).map(x=>({id:x.id,name:x.full_name||'Operario',location:loc.get(x.id),state:states.get(x.id)||null,arrivedToday:arrivedToday.has(x.id),jobs:bookings.get(x.id)||[]}));
    renderOffice();
   }catch{if(valid()){rows=[];teamLoaded=true;teamError=true;agendaOK=false;gpsOK=false;checkedAt=0;map?.clear();renderOffice()}}
   finally{if(valid())reading=false}
@@ -2171,7 +2187,7 @@ main:has(#home:not([hidden])){max-width:1480px!important;width:100%;padding:clam
 @media(max-width:900px){#home .office-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){#home .office-metric{padding:10px;min-height:110px}#home .office-icon60{width:24px;height:24px;flex-basis:24px;font-size:17px}#home .office-metric-label{font-size:13px;gap:5px}#home .office-nav60 strong{font-size:15px}.liluc-search60 input{padding:10px}.liluc-search60 button{padding:8px 12px}.inv60 .pay-form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
-<script src="./invoice-client.js?v=63-control"></script><script src="./assignment-client.js?v=63-panoramico3"></script>
+<script src="./invoice-client.js?v=63-control"></script><script src="./assignment-client.js?v=63-estados-gps1"></script>
 <script>document.getElementById("officePartsEntry60")?.addEventListener("click",()=>{if(window.proRole==="admin")window.lilucSyncOpen("parts")});</script><style id="liluc-v62-home">
 /* LiLuc · administración: jerarquía clara, sin cambiar el flujo de servicios. */
 #home .office-heading62{gap:16px;margin-bottom:16px;align-items:center}

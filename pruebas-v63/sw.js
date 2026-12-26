@@ -6,10 +6,10 @@ self.addEventListener('activate',event=>event.waitUntil(self.clients.claim()));
 self.addEventListener('push',event=>{
   let payload={};try{payload=event.data?.json()||{}}catch{}
   const urgent=payload.urgent===true,jobId=validId(payload.jobId)?payload.jobId:null;
-  if(payload.kind==='assignment63'&&validId(payload.eventId)&&['accepted','rejected'].includes(payload.decision)){
-    const accepted=payload.decision==='accepted',n=typeof payload.serviceNumber==='string'&&/^\d{1,15}$/.test(payload.serviceNumber)?payload.serviceNumber.padStart(6,'0'):'',name=typeof payload.workerName==='string'?payload.workerName.slice(0,80):'Operario';
-    const options={body:name+' '+(accepted?'ha aceptado':'ha rechazado')+' el servicio'+(n?' '+n:'')+'.',icon:new URL('icon-192.png?v=logo-oficial2',root).href,badge:new URL('icon-192.png?v=logo-oficial2',root).href,tag:'liluc-assignment63-'+payload.eventId,renotify:false,silent:false,vibrate:[180,100,180],data:{kind:'assignment63',serviceNumber:n}};
-    event.waitUntil(Promise.all([self.registration.showNotification(accepted?'LiLuc · Servicio aceptado':'LiLuc · Servicio rechazado',options),self.clients.matchAll({type:'window',includeUncontrolled:true}).then(clients=>clients.filter(c=>c.url.startsWith(root)).forEach(c=>c.postMessage({type:'liluc-assignment63-refresh'})))]));return;
+  if(payload.kind==='assignment63'&&validId(payload.eventId)&&['accepted','rejected','started','arrival','near'].includes(payload.decision)){
+    const states={accepted:['Servicio aceptado','ha aceptado el servicio'],rejected:['Servicio rechazado','ha rechazado el servicio'],started:['Trabajo iniciado','ha iniciado el servicio'],arrival:['Llegada confirmada','ha confirmado la llegada al servicio'],near:['Cercanía al domicilio','está cerca de la dirección del servicio (pendiente de confirmar)']},state=states[payload.decision],n=typeof payload.serviceNumber==='string'&&/^\d{1,15}$/.test(payload.serviceNumber)?payload.serviceNumber.padStart(6,'0'):'',name=typeof payload.workerName==='string'?payload.workerName.slice(0,80):'Operario';
+    const options={body:name+' '+state[1]+(n?' '+n:'')+'.',icon:new URL('icon-192.png?v=logo-oficial2',root).href,badge:new URL('icon-192.png?v=logo-oficial2',root).href,tag:'liluc-assignment63-'+payload.eventId,renotify:false,silent:false,vibrate:[180,100,180],data:{kind:'assignment63',serviceNumber:n}};
+    event.waitUntil(Promise.all([self.registration.showNotification('LiLuc · '+state[0],options),self.clients.matchAll({type:'window',includeUncontrolled:true}).then(clients=>clients.filter(c=>c.url.startsWith(root)).forEach(c=>c.postMessage({type:'liluc-assignment63-refresh'})))]));return;
   }
   if(payload.kind==='contact'&&jobId&&validId(payload.deadlineId)&&validId(payload.eventId)&&[1,2,3].includes(payload.stage)){
     const stage=payload.stage,deadline=Date.parse(payload.deadlineAt);
