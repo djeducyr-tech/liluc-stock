@@ -1,0 +1,54 @@
+begin;
+select set_config('request.jwt.claim.sub',(select id::text from public.profiles where role='admin' order by id limit 1),true),set_config('request.jwt.claim.role','authenticated',true);
+set local role authenticated;
+do $$
+declare w uuid; j uuid; c uuid; r uuid; v uuid; num text:='TEST-V60-'||gen_random_uuid()::text; blocked boolean; p bigint; o bigint;
+begin
+ if not liluc_private.is_admin() then raise exception 'admin unavailable'; end if;
+ select id into w from public.profiles where role='worker' order by id limit 1;
+ select id into j from public.jobs where assigned_worker_id=w order by id limit 1;
+ if w is null or j is null then raise exception 'fixture unavailable'; end if;
+ c:=public.liluc_v60_register_invoice('client',w,num,'Cliente ficticio',current_date,null,10000,12100,'Prueba rollback',array[j]);
+ r:=public.liluc_v60_register_invoice('worker',w,num,'Operario',current_date,null,8000,9680,'Prueba rollback',array[j]);
+ v:=public.liluc_v60_register_invoice('client',null,num||'-VOID','Cliente ficticio',current_date,null,null,5000,null,'{}');
+ perform set_config('liluc.test_worker',w::text,true);
+ perform set_config('liluc.test_client_invoice',c::text,true);
+ perform set_config('liluc.test_worker_invoice',r::text,true);
+ insert into public.liluc_invoice_payments_v60(invoice_id,amount_cents,paid_on,method,reference) values(c,2500,current_date,'Transferencia','PRUEBA-1'),(r,1000,current_date,'Efectivo',null);
+ select paid_cents,outstanding_cents into p,o from public.liluc_invoice_overview_v60 where id=c;
+ if p<>2500 or o<>9600 then raise exception 'incorrect partial balance'; end if;
+ blocked:=false;
+ begin insert into public.liluc_invoice_payments_v60(invoice_id,amount_cents,paid_on,method) values(c,9601,current_date,'Efectivo'); exception when others then if sqlerrm like '%saldo pendiente%' then blocked:=true; else raise; end if; end;
+ if not blocked then raise exception 'overpayment accepted'; end if;
+ blocked:=false;
+ begin perform public.liluc_v60_register_invoice('client',null,num,'Cliente ficticio',current_date,null,null,100,null,'{}'); exception when unique_violation then blocked:=true; end;
+ if not blocked then raise exception 'duplicate accepted'; end if;
+ blocked:=false;
+ begin update public.liluc_invoice_register_v60 set voided_at=now(),void_reason='Prueba' where id=c; exception when others then if sqlerrm like '%con movimientos%' then blocked:=true; else raise; end if; end;
+ if not blocked then raise exception 'paid invoice voided'; end if;
+ update public.liluc_invoice_register_v60 set voided_at=now(),void_reason='Prueba' where id=v;
+ if not exists(select 1 from public.liluc_invoice_overview_v60 where id=v and payment_status='Anulado' and outstanding_cents=0) then raise exception 'void status invalid'; end if;
+ blocked:=false;
+ begin insert into public.liluc_invoice_payments_v60(invoice_id,amount_cents,paid_on,method) values(v,1,current_date,'Efectivo'); exception when others then if sqlerrm like '%anulado%' then blocked:=true; else raise; end if; end;
+ if not blocked then raise exception 'voided payment accepted'; end if;
+ insert into public.liluc_invoice_payments_v60(invoice_id,amount_cents,paid_on,method) values(c,9600,current_date,'Efectivo');
+ if not exists(select 1 from public.liluc_invoice_overview_v60 where id=c and payment_status='Liquidado' and outstanding_cents=0 and paid_cents=12100 and job_count=1) then raise exception 'wrong final status'; end if;
+end $$;
+select set_config('request.jwt.claim.sub',current_setting('liluc.test_worker'),true);
+do $$
+declare c uuid:=current_setting('liluc.test_client_invoice')::uuid; r uuid:=current_setting('liluc.test_worker_invoice')::uuid; blocked boolean;
+begin
+ if liluc_private.is_admin() then raise exception 'worker promoted'; end if;
+ if exists(select 1 from public.liluc_invoice_overview_v60 where id=c) or exists(select 1 from public.liluc_invoice_payments_v60 where invoice_id=c) or exists(select 1 from public.liluc_invoice_jobs_v60 where invoice_id=c) then raise exception 'client invoice leaked'; end if;
+ if not exists(select 1 from public.liluc_invoice_overview_v60 where id=r and paid_cents=1000 and outstanding_cents=8680 and job_count=1) then raise exception 'worker invoice not readable'; end if;
+ blocked:=false;
+ begin perform public.liluc_v60_register_invoice('worker',auth.uid(),'TEST-NO','Operario',current_date,null,null,100,null,'{}'); exception when insufficient_privilege then blocked:=true; end;
+ if not blocked then raise exception 'worker write accepted'; end if;
+ blocked:=false;
+ begin insert into public.liluc_invoice_payments_v60(invoice_id,amount_cents,paid_on,method) values(r,1,current_date,'Efectivo'); exception when insufficient_privilege then blocked:=true; end;
+ if not blocked then raise exception 'worker payment accepted'; end if;
+end $$;
+select set_config('request.jwt.claim.sub',gen_random_uuid()::text,true);
+do $$ begin if exists(select 1 from public.liluc_invoice_overview_v60) or exists(select 1 from public.liluc_invoice_payments_v60) or exists(select 1 from public.liluc_invoice_jobs_v60) then raise exception 'unrelated identity leaked'; end if; end $$;
+select 'OK' as assertions, 'admin registration, links, duplicate, partial, excess, settlement, void, worker isolation and write rejection, unrelated identity' as tested;
+rollback;
