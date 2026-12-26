@@ -93,9 +93,12 @@ const row=add(compose,'div',undefined,'chat49-compose-row'),priority=add(row,'la
 const send=add(row,'button','Enviar','chat49-send');send.type='submit';send.disabled=true;
 let current='',generation=0,peer='',peers=[],messages=[],more=false,paging=false,pendingTarget=null,busy=false,listBusy=false,peersBusy=false,peersPromise=null,readBusy=false,draft=null;
 const pendingURL=new URL(location.href);if(uuid(pendingURL.searchParams.get('chat'))){pendingTarget=pendingURL.searchParams.get('chat');pendingURL.searchParams.delete('chat');window.history.replaceState(null,'',pendingURL.href)}
+// Dedicated desktop companion only; standard web/tablet/mobile behavior is unchanged.
+const desktopCompanion=pendingURL.searchParams.get('desktop-companion')==='1';
+const chatForeground=()=>d.open&&(!desktopCompanion||document.hasFocus());
 let alertKey='',alertDismissed='',alertPeer='',alertPreview=null,alertRequest='',alertHint=null,alertHandledHint='',alertCounts=new Map(),alertEpoch=0;
 function resetAlert(){
- alertEpoch++;alertKey='';alertDismissed='';alertPeer='';alertPreview=null;alertRequest='';alertHint=null;alertHandledHint='';alertCounts=new Map();alertCard.hidden=true;alertName.textContent='Operario';alertBody.textContent='';alertMeta.textContent='Ahora';alertTitle.textContent='Nuevo mensaje del operario';alertCard.dataset.urgent='false';
+ alertEpoch++;alertKey='';alertDismissed='';alertPeer='';alertPreview=null;alertRequest='';alertHint=null;alertHandledHint='';alertCounts=new Map();alertCard.hidden=true;if(desktopCompanion)delete alertCard.dataset.desktopAlertKey;alertName.textContent='Operario';alertBody.textContent='';alertMeta.textContent='Ahora';alertTitle.textContent='Nuevo mensaje del operario';alertCard.dataset.urgent='false';
 }
 alertClose.onclick=()=>{alertDismissed=alertKey;alertCard.hidden=true;};
 alertOpen.onclick=()=>{const p=alertPeer;if(p&&current&&allowed()&&!busy){alertDismissed=alertKey;alertCard.hidden=true;open(p)}};
@@ -106,7 +109,8 @@ function paintAlert(count,selected){
  alertMeta.textContent=moment;
  alertName.textContent=(selected?.name||'Operario')+(count>1?' · '+count+' sin leer':'');
  alertBody.textContent=m?.body||'Tienes una respuesta en comunicación interna.';
- alertCard.hidden=!current||window.proRole!=='admin'||!count||d.open||alertDismissed===alertKey;
+ if(desktopCompanion)alertCard.dataset.desktopAlertKey=alertKey;
+ alertCard.hidden=!current||window.proRole!=='admin'||!count||chatForeground()||alertDismissed===alertKey;
 }
 function updateAdminAlert(count){
  if(!current||window.proRole!=='admin'||!count){if(alertKey||alertPeer)resetAlert();else alertCard.hidden=true;return}
@@ -121,7 +125,7 @@ function updateAdminAlert(count){
  }
  const chosen=unread.find(p=>p.id===alertPeer)||selected;
  paintAlert(count,chosen);
- if(d.open||document.hidden||alertDismissed===alertKey||alertRequest===alertKey)return;
+ if(chatForeground()||document.hidden||alertDismissed===alertKey||alertRequest===alertKey)return;
  const key=alertKey,target=alertPeer,token=generation,epoch=alertEpoch;
  alertRequest=key;
  call('chat_list',{peerId:target}).then(r=>{
@@ -165,7 +169,7 @@ async function loadPeers(){
   const r=await call('chat_peers');if(token!==generation||identity()!==current)return;
   peers=(r.peers||[]).filter(p=>uuid(p.id));unreadUI();
   if(d.open){if(peer&&!peers.some(p=>p.id===peer)){selectPeer('');note('Conversación no disponible.',true)}else options();}
- }catch(e){if(token===generation&&d.open)note(e.message,true)}
+ }catch(e){if(token===generation){if(d.open)note(e.message,true);if(desktopCompanion){alertCard.hidden=true;delete alertCard.dataset.desktopAlertKey;}}}
  finally{if(token===generation){peersBusy=false;peersPromise=null}}})();
  return peersPromise;
 }
@@ -221,7 +225,7 @@ async function olderMessages(){
  finally{if(token===generation)paging=false}
 }
 async function markVisible(){
- if(readBusy||!peer||!d.open||document.hidden||!current)return;
+ if(readBusy||!peer||!chatForeground()||document.hidden||!current)return;
  const rect=history.getBoundingClientRect();
  const ids=[...history.querySelectorAll('[data-unread]')].filter(n=>{const r=n.getBoundingClientRect();return Math.min(r.bottom,rect.bottom)-Math.max(r.top,rect.top)>Math.min(30,r.height/2)}).map(n=>n.dataset.unread).filter(uuid).slice(0,100);
  if(!ids.length)return;
@@ -267,7 +271,8 @@ function sync(){
 }
 if('serviceWorker'in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data?.type==='liluc-chat-refresh64'&&current){if(window.proRole==='admin'&&uuid(e.data.peerId)&&uuid(e.data.messageId))alertHint={peerId:e.data.peerId,messageId:e.data.messageId};loadPeers();if(d.open)loadMessages();}if(e.data?.type==='liluc-chat-open49'&&uuid(e.data.peerId)){if(current)open(e.data.peerId);else pendingTarget=e.data.peerId}});
 const prev=window.proRefresh;window.proRefresh=()=>{prev();sync()};
-window.addEventListener('focus',()=>{sync();if(current){loadPeers();if(d.open){loadMessages();markVisible()}}});
+window.addEventListener('focus',()=>{sync();if(current){if(desktopCompanion)unreadUI();loadPeers();if(d.open){loadMessages();markVisible()}}});
+if(desktopCompanion)window.addEventListener('blur',()=>{if(current&&window.proRole==='admin')unreadUI()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){sync();loadPeers();loadMessages();markVisible()}});
 setInterval(()=>{if(!document.hidden){sync();if(d.open){loadMessages();markVisible()}}},4000);
 setInterval(()=>{if(!document.hidden&&current)loadPeers()},5000);
