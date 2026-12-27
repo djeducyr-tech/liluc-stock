@@ -17,7 +17,7 @@
   return {split,closed};
 });
 
-</script><script src="./modal64.js?v=645"></script><script src="./gps-client.js?v=external-63-clean"></script><meta name="theme-color" content="#171c22"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="LiLuc"><link rel="apple-touch-icon" href="./icon-192.png?v=logo-oficial2"><link rel="icon" href="./icon-512.png?v=logo-oficial2"><link rel="apple-touch-icon" href="./icon-512.png?v=logo-oficial2"><title>LiLuc</title><style>*{box-sizing:border-box}body{font:16px system-ui;background:#f1f2f3;color:#222;margin:0}header{background:#242629;color:white;padding:22px}main{max-width:850px;margin:auto;padding:16px}section{background:white;border-radius:12px;padding:16px;margin-bottom:16px}input,select,button{font:inherit;padding:10px;border:1px solid #bbb;border-radius:7px;max-width:100%;margin:4px 0}input,select{width:100%}button{background:#292b2e;color:white;cursor:pointer}label{display:block;margin-top:8px}canvas{width:100%;height:130px;border:1px solid #aaa;touch-action:none;background:white}small{color:#666}.item{padding:10px 0;border-bottom:1px solid #ddd}.warn{color:#a34800}h2{font-size:19px}nav button{margin-right:5px}img{max-width:150px;border:1px solid #ddd}</style><header><button type="button" class="brand-home63" id="brandHome63" aria-label="Volver a Inicio" disabled><img class="brand" src="./icon-512.png?v=logo-oficial2" alt=""><span class="brand-copy63"><b>LiLuc STOCK</b><small>Reformas y Soluciones del hogar</small></span></button><span class="test">PRUEBAS · V65.4</span></header><main hidden><section id="home" class="office-dashboard" hidden>
+</script><script src="./modal64.js?v=645"></script><script src="./gps-client.js?v=external-63-clean"></script><meta name="theme-color" content="#171c22"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="LiLuc"><link rel="apple-touch-icon" href="./icon-192.png?v=logo-oficial2"><link rel="icon" href="./icon-512.png?v=logo-oficial2"><link rel="apple-touch-icon" href="./icon-512.png?v=logo-oficial2"><title>LiLuc</title><style>*{box-sizing:border-box}body{font:16px system-ui;background:#f1f2f3;color:#222;margin:0}header{background:#242629;color:white;padding:22px}main{max-width:850px;margin:auto;padding:16px}section{background:white;border-radius:12px;padding:16px;margin-bottom:16px}input,select,button{font:inherit;padding:10px;border:1px solid #bbb;border-radius:7px;max-width:100%;margin:4px 0}input,select{width:100%}button{background:#292b2e;color:white;cursor:pointer}label{display:block;margin-top:8px}canvas{width:100%;height:130px;border:1px solid #aaa;touch-action:none;background:white}small{color:#666}.item{padding:10px 0;border-bottom:1px solid #ddd}.warn{color:#a34800}h2{font-size:19px}nav button{margin-right:5px}img{max-width:150px;border:1px solid #ddd}</style><header><button type="button" class="brand-home63" id="brandHome63" aria-label="Volver a Inicio" disabled><img class="brand" src="./icon-512.png?v=logo-oficial2" alt=""><span class="brand-copy63"><b>LiLuc STOCK</b><small>Reformas y Soluciones del hogar</small></span></button><span class="test">PRUEBAS · V65.5</span></header><main hidden><section id="home" class="office-dashboard" hidden>
   <div class="office-heading office-heading62">
     <div><h2>Inicio</h2><p id="officeDate" class="office-date"></p></div>
     <button type="button" class="office-create" data-office="new-service">＋ Nuevo servicio</button>
@@ -1861,11 +1861,14 @@ window.lilucPaymentsRender=async function(panel,valid,role,initial={}){
  const admin=role==='admin',uid=window.proId,root=make(panel,'div',undefined,'liluc-payments');
  let page=0,mode=initial.tab==='catalog'&&admin?'catalog':initial.tab==='paid'?'paid':initial.tab==='rates'&&admin?'catalog':initial.tab==='pending'||initial.jobId?'pending':'summary',jobFilter=typeof initial.jobId==='string'?initial.jobId:'',seq=0,busy=false,rates=[],workers=[],paymentDraft=null;
  const nav=make(root,'div',undefined,'pay-tabs');
- const tabs=[['summary','Resumen'],['pending',admin?'Pendientes':'Pendientes'],['paid',admin?'Pagados':'Mis pagos'],...(admin?[['catalog','Baremos']]:[])];
+ const tabs=[['summary','Resumen'],['pending',admin?'Pendientes':'Pendientes'],['paid',admin?'Pagados':'Mis pagos'],...(admin?[['catalog','Baremos'],['monthly','Cierre mensual']]:[])];
  const filters=make(root,'div',undefined,'pay-filters'),workerFilter=admin?label(filters,'Operario','select'):null;
  if(workerFilter)opt(workerFilter,'','Todos los operarios');
  const period=label(filters,'Periodo','select');for(const [v,t] of [['all','Todos los periodos'],['week','Últimos 7 días'],['month','Este mes'],['year','Este año']])opt(period,v,t);
  if(mode==='summary')period.value='month';
+ const madridToday=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Madrid'});
+ const monthSelect=admin?label(filters,'Mes de cierre','select'):null,yearSelect=admin?label(filters,'Año','select'):null;
+ if(admin){for(let m=1;m<=12;m++){const v=String(m).padStart(2,'0');opt(monthSelect,v,new Intl.DateTimeFormat('es-ES',{month:'long',timeZone:'UTC'}).format(new Date(Date.UTC(2020,m-1,15))));}monthSelect.value=madridToday.slice(5,7);const y=Number(madridToday.slice(0,4));for(let n=y;n>=y-10;n--)opt(yearSelect,String(n));yearSelect.value=String(y);}
  const filterHint=make(root,'div',undefined,'pay-filterhint');
  const controls=make(root,'div',undefined,'pay-list-actions'),reloadBtn=btn(controls,'Actualizar'),newRate=admin?btn(controls,'＋ Nuevo baremo','sync-primary'):null;
  const tradeFilter=admin?label(filters,'Gremio','select'):null;if(tradeFilter){opt(tradeFilter,'','Todos');trades.forEach(x=>opt(tradeFilter,x))}
@@ -1877,16 +1880,16 @@ window.lilucPaymentsRender=async function(panel,valid,role,initial={}){
  const canLeave=()=>!paymentDraft||window.confirm('Se perderá la liquidación sin guardar. ¿Continuar?');
  function setMode(m){if(!valid()||busy||!canLeave())return;paymentDraft=null;mode=m;page=0;editor.hidden=true;editor.replaceChildren();load();}
  for(const [m,title] of tabs){const b=btn(nav,title);b.dataset.mode=m;b.onclick=()=>setMode(m);}
- function updateTabs(){filters.hidden=mode==='catalog';for(const b of nav.children){const on=b.dataset.mode===mode;b.dataset.active=String(on);b.setAttribute('aria-pressed',String(on))}if(workerFilter)workerFilter.parentElement.hidden=mode==='rates';period.parentElement.hidden=mode==='rates';if(tradeFilter)tradeFilter.parentElement.hidden=mode!=='rates';if(newRate)newRate.hidden=mode!=='rates';filterHint.replaceChildren();filterHint.hidden=!jobFilter||mode==='rates'||mode==='catalog';if(!filterHint.hidden){make(filterHint,'span',mode==='summary'?'El resumen incluye todos los servicios del operario o equipo seleccionado.':'Filtrado por servicio');btn(filterHint,'Ver todos').onclick=()=>{if(!busy&&canLeave()){paymentDraft=null;jobFilter='';page=0;editor.hidden=true;load()}}}}
+ function updateTabs(){filters.hidden=mode==='catalog';for(const b of nav.children){const on=b.dataset.mode===mode;b.dataset.active=String(on);b.setAttribute('aria-pressed',String(on))}if(workerFilter)workerFilter.parentElement.hidden=mode==='rates';period.parentElement.hidden=mode==='rates'||mode==='monthly';if(admin){monthSelect.parentElement.hidden=mode!=='monthly';yearSelect.parentElement.hidden=mode!=='monthly';}if(tradeFilter)tradeFilter.parentElement.hidden=mode!=='rates';if(newRate)newRate.hidden=mode!=='rates';filterHint.replaceChildren();filterHint.hidden=!jobFilter||mode==='rates'||mode==='catalog'||mode==='monthly';if(!filterHint.hidden){make(filterHint,'span',mode==='summary'?'El resumen incluye todos los servicios del operario o equipo seleccionado.':'Filtrado por servicio');btn(filterHint,'Ver todos').onclick=()=>{if(!busy&&canLeave()){paymentDraft=null;jobFilter='';page=0;editor.hidden=true;load()}}}}
  function fromDate(){const now=new Date(),today=now.toLocaleDateString('sv-SE',{timeZone:'Europe/Madrid'});if(period.value==='month')return today.slice(0,7)+'-01T00:00:00+01:00';if(period.value==='year')return today.slice(0,4)+'-01-01T00:00:00+01:00';if(period.value==='week')return new Date(now.getTime()-7*86400000).toISOString();return null}
  // Calendar boundaries in Madrid including daylight saving time.
  function madridBoundary(){const d=fromDate();if(!d||period.value==='week')return d;const day=d.slice(0,10),utc=Date.parse(day+'T00:00:00Z');const t=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Madrid',timeZoneName:'shortOffset'}).formatToParts(new Date(utc)).find(x=>x.type==='timeZoneName').value;const offset=Number(t.replace('GMT',''))||0;return new Date(utc-offset*3600000).toISOString()}
  function filterChanged(){if(busy)return;if(!canLeave())return;paymentDraft=null;editor.hidden=true;page=0;load()}
- for(const s of [workerFilter,period,tradeFilter].filter(Boolean))s.onchange=filterChanged;
+ for(const s of [workerFilter,period,tradeFilter,monthSelect,yearSelect].filter(Boolean))s.onchange=filterChanged;
  reloadBtn.onclick=()=>{if(!busy&&canLeave()){paymentDraft=null;editor.hidden=true;load()}};
  prev.onclick=()=>{if(page>0&&!busy&&canLeave()){paymentDraft=null;editor.hidden=true;page--;load()}};
  next.onclick=()=>{if(!busy&&canLeave()){paymentDraft=null;editor.hidden=true;page++;load()}};
- function toggleBusy(on){busy=on;for(const c of [reloadBtn,prev,next,newRate,workerFilter,period,tradeFilter,...nav.children].filter(Boolean))c.disabled=on;}
+ function toggleBusy(on){busy=on;for(const c of [reloadBtn,prev,next,newRate,workerFilter,period,tradeFilter,monthSelect,yearSelect,...nav.children].filter(Boolean))c.disabled=on;}
  async function getRates(onlyActive=false){
   const out=[];for(let i=0;i<100;i++){let q=lilucSupabase.from(rateTable).select(rateCols).order('trade').order('code').range(i*1000,i*1000+999);if(onlyActive)q=q.eq('active',true);const r=await q;if(r.error)throw r.error;if(!valid())return [];out.push(...(r.data||[]));if((r.data||[]).length<1000)return out}throw Error('Demasiados baremos; acota el catálogo.');
  }
@@ -1902,6 +1905,7 @@ window.lilucPaymentsRender=async function(panel,valid,role,initial={}){
     rates=await getRates();if(!fresh())return;const filtered=rates.filter(x=>!tradeFilter.value||tradeFilter.value===x.trade);renderRates(filtered);pg.textContent=filtered.length+' baremos';prev.hidden=next.hidden=true;return tell('');
    }
    if(cur==='summary'){prev.hidden=next.hidden=true;await renderSummary(fresh);return;}
+   if(cur==='monthly'&&admin){prev.hidden=next.hidden=true;await renderMonthly(fresh);return tell('');}
    const paid=cur==='paid',field=paid?'paid_at':'service_ended_at';
    let q=lilucSupabase.from(paid?paidTable:pendingTable).select(paid?paidCols:pendingCols,{count:'exact'}).order(field,{ascending:false}).order('work_log_id').range(page*50,page*50+49);
    if(!admin)q=q.eq('worker_id',uid);else if(workerFilter.value)q=q.eq('worker_id',workerFilter.value);
@@ -1974,11 +1978,74 @@ window.lilucPaymentsRender=async function(panel,valid,role,initial={}){
   const actions=make(list,'div',undefined,'pay-summary-actions');
   btn(actions,admin?'Ver pendientes y liquidar':'Ver pendientes').onclick=()=>setMode('pending');
   btn(actions,'Historial de pagos','sync-primary').onclick=()=>setMode('paid');
+  if(admin)btn(actions,'Cierre mensual').onclick=()=>setMode('monthly');
   const note=make(list,'article',undefined,'pay-row');
   make(note,'strong','Facturación y pagos');make(note,'p','Estos importes son liquidaciones de partes. Las facturas y sus movimientos se consultan por separado y no deben sumarse automáticamente.','sync-note');btn(note,admin?'Facturas del operario o equipo':'Mis facturas').onclick=()=>window.lilucSyncOpen('invoices',{kind:'worker',workerId:filterId||undefined});
   if(admin&&!filterId&&workers.length){const team=make(list,'div',undefined,'pay-summary-workers');make(team,'h3','Ficha individual');for(const w of workers){const b=btn(team,w.full_name||'Operario sin nombre');b.onclick=()=>{if(!valid()||busy)return;workerFilter.value=w.id;filterChanged()};}}
   if(ops.some(x=>x.status==='rejected')||(logs&&minutes===null)||(payments&&sum===null))tell('Algunos datos no están disponibles (—). No se muestran importes parciales. Actualiza para reintentar.','error');else tell('');
  }
+
+ function monthlyBounds(year,month){
+  const y=Number(year),m=Number(month);if(!Number.isInteger(y)||y<2000||y>2100||!Number.isInteger(m)||m<1||m>12)throw Error('Selecciona un mes válido');
+  const start=new Date(Date.UTC(y,m-1,1)).toISOString().slice(0,10),end=new Date(Date.UTC(y,m,1)).toISOString().slice(0,10);
+  const localMidnight=day=>{const utc=Date.parse(day+'T00:00:00Z');const t=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Madrid',timeZoneName:'shortOffset'}).formatToParts(new Date(utc)).find(x=>x.type==='timeZoneName').value;const offset=Number(t.replace('GMT',''))||0;return new Date(utc-offset*3600000).toISOString()};
+  return {start,end,from:localMidnight(start),to:localMidnight(end)};
+ }
+ function closeSum(values){let sum=0;for(const value of values){const n=Number(value);if(value==null||!Number.isSafeInteger(n)||n<0||!Number.isSafeInteger(sum+n))throw Error('Importe de cierre no válido');sum+=n}return sum}
+ function closeDate(day){return String(day||'').split('-').reverse().join('/')}
+ function monthlyPdf(report){
+  let pages=[],commands=[],y=0;
+  const hex=v=>Array.from(String(v).normalize('NFC').replace(/\u00a0/g,' '),ch=>{const code=ch.codePointAt(0),mapped={'€':128,'–':150,'—':151,'’':146,'“':147,'”':148,'…':133}[ch];return (mapped??(code>=32&&code<=255?code:63)).toString(16).padStart(2,'0')}).join('');
+  const write=(v,x,yy,size=10,bold=false)=>commands.push('BT /'+(bold?'F2':'F1')+' '+size+' Tf 1 0 0 1 '+x+' '+yy+' Tm <'+hex(v)+'> Tj ET');
+  function page(){if(commands.length)pages.push(commands);commands=['0.11 0.16 0.22 rg 0 770 595 72 re f','1 1 1 rg'];write('LiLuc',42,803,23,true);write('CIERRE MENSUAL',375,805,13,true);write(report.period,375,785,10);write('Reformas y soluciones del hogar',42,783,10);commands.push('0.12 0.16 0.20 rg');y=743}
+  function wrap(value,limit){const result=[];for(const paragraph of String(value??'').split(/\r?\n/)){let current='';for(const word of paragraph.split(/\s+/)){for(let i=0;i<word.length;i+=limit){const chunk=word.slice(i,i+limit);if(current&&current.length+chunk.length+1>limit){result.push(current);current=''}current+=(current?' ':'')+chunk}}if(current)result.push(current)}return result}
+  function textLine(value,opts={}){const size=opts.size||10,indent=opts.indent||0,limit=Math.floor((511-indent)/size);for(const line of wrap(value,limit)){if(y<54)page();write(line,42+indent,y,size,!!opts.bold);y-=size+5}}
+  function section(value){if(y<106)page();y-=8;commands.push('0.81 0.84 0.87 RG 42 '+y+' m 553 '+y+' l S');y-=19;textLine(value,{bold:true,size:12});y-=4}
+  page();textLine('Operario: '+report.scope,{bold:true,size:12});textLine('Generado: '+report.generated);textLine('Según la fecha registrada de cada pago.');textLine('Partes abonados: '+report.parts.length+' | Servicios: '+report.services);textLine('TOTAL LIQUIDACIONES: '+money(report.partsTotal),{bold:true,size:14});textLine('TOTAL PAGOS DE FACTURAS: '+money(report.invoiceTotal),{bold:true,size:14});textLine('Importes independientes: no sumar sin comprobar que no corresponden al mismo pago.');
+  section('DETALLE DE LIQUIDACIONES');
+  if(!report.parts.length)textLine('No hay liquidaciones en el periodo.');
+  let worker=null;
+  for(const row of report.parts){
+   if(row.worker_id!==worker){worker=row.worker_id;section(row.worker_name||'Operario');}
+   if(y<100)page();textLine(date(row.paid_at)+' | '+row.payment_method+' | '+money(row.total_cents),{bold:true});textLine('Servicio: '+(row.client_name||'Servicio'));
+   for(const item of row.items||[]){textLine(item.code+' · '+item.concept,{indent:12});textLine((item.qty100/100).toLocaleString('es-ES')+' '+(item.unit||'baremo')+' × '+money(item.price_cents)+' = '+money(item.line_cents),{indent:12});}
+   if(row.payment_reference)textLine('Referencia: '+row.payment_reference,{indent:12});y-=5;
+  }
+  section('FACTURAS DE OPERARIOS PAGADAS');
+  if(!report.invoices.length)textLine('No hay pagos de facturas en el periodo.');
+  for(const row of report.invoices){if(y<110)page();textLine(row.worker+' · Factura '+row.number,{bold:true});textLine('Base: '+(row.base==null?'No registrada':money(row.base))+' | Total factura: '+money(row.total));textLine('Pagado este mes: '+money(row.monthPaid),{bold:true});for(const p of row.payments){textLine(closeDate(p.paid_on)+' · '+p.method+' · '+money(p.amount_cents)+(p.reference?' · '+p.reference:''),{indent:12});}y-=5}
+  section('FIN DEL CIERRE');textLine('Liquidaciones: '+money(report.partsTotal),{bold:true});textLine('Pagos de facturas: '+money(report.invoiceTotal),{bold:true});pages.push(commands);
+  const objs=['','<< /Type /Catalog /Pages 2 0 R >>','', '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>','<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'],kids=[];
+  for(let i=0;i<pages.length;i++){commands=pages[i];commands.push('0.35 0.4 0.45 rg');write('LiLuc · Control económico',42,27,9);write('Página '+(i+1)+' de '+pages.length,475,27,9);const body=commands.join('\n'),p=objs.length; kids.push(p+' 0 R');objs.push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents '+(p+1)+' 0 R >>','<< /Length '+body.length+' >>\nstream\n'+body+'\nendstream')}
+  objs[2]='<< /Type /Pages /Count '+pages.length+' /Kids ['+kids.join(' ')+'] >>';
+  let pdf='%PDF-1.4\n',offsets=[0];for(let n=1;n<objs.length;n++){offsets.push(pdf.length);pdf+=n+' 0 obj\n'+objs[n]+'\nendobj\n'}const xref=pdf.length;pdf+='xref\n0 '+objs.length+'\n0000000000 65535 f \n'+offsets.slice(1).map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n<< /Size '+objs.length+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF\n';return pdf
+ }
+ async function renderMonthly(fresh){
+  if(!workerListReady)throw Error('No se pudo consultar la lista de operarios.');
+  const filterId=workerFilter.value,bounds=monthlyBounds(yearSelect.value,monthSelect.value);
+  const [parts,invoiceRows,payments]=await Promise.all([
+   readSummaryRows(()=>{let q=lilucSupabase.from(paidTable).select(paidCols,{count:'exact'}).gte('paid_at',bounds.from).lt('paid_at',bounds.to);return filterId?q.eq('worker_id',filterId):q},'id',fresh),
+   readSummaryRows(()=>{let q=lilucSupabase.from('liluc_invoice_register_v60').select('id,worker_id,party_name,invoice_number,base_cents,total_cents',{count:'exact'}).eq('kind','worker').is('voided_at',null);return filterId?q.eq('worker_id',filterId):q},'id',fresh),
+   readSummaryRows(()=>lilucSupabase.from('liluc_invoice_payments_v60').select('id,invoice_id,amount_cents,paid_on,method,reference',{count:'exact'}).gte('paid_on',bounds.start).lt('paid_on',bounds.end),'id',fresh)
+  ]);if(!fresh())return;
+  parts.sort((a,b)=>a.worker_name.localeCompare(b.worker_name,'es')||a.worker_id.localeCompare(b.worker_id)||a.paid_at.localeCompare(b.paid_at)||a.id.localeCompare(b.id));
+  const map=new Map();for(const p of payments){if(!map.has(p.invoice_id))map.set(p.invoice_id,[]);map.get(p.invoice_id).push(p)}
+  const invoices=invoiceRows.filter(i=>map.has(i.id)).map(i=>({worker:workers.find(w=>w.id===i.worker_id)?.full_name||i.party_name,number:i.invoice_number,base:i.base_cents,total:i.total_cents,monthPaid:closeSum(map.get(i.id).map(p=>p.amount_cents)),payments:map.get(i.id).sort((a,b)=>a.paid_on.localeCompare(b.paid_on))})).sort((a,b)=>a.worker.localeCompare(b.worker,'es')||a.number.localeCompare(b.number,'es',{numeric:true}));
+  const report={period:monthSelect.options[monthSelect.selectedIndex].textContent+' '+yearSelect.value,scope:filterId?workers.find(w=>w.id===filterId)?.full_name||'Operario':'Todo el equipo',generated:date(new Date().toISOString()),parts,services:new Set(parts.map(p=>p.job_id)).size,partsTotal:closeSum(parts.map(p=>p.total_cents)),invoices,invoiceTotal:closeSum(invoices.map(i=>i.monthPaid))};
+  const title=make(list,'div',undefined,'pay-summary-title');make(title,'h3','Cierre mensual · '+report.scope);make(title,'small',report.period+' · Por fecha de pago');
+  const grid=make(list,'div',undefined,'pay-summary-grid');
+  function tile(label,val,detail){const a=make(grid,'article',undefined,'pay-summary-tile');make(a,'span',label);make(a,'strong',String(val));make(a,'small',detail)}
+  tile('Liquidaciones abonadas',money(report.partsTotal),parts.length+' partes pagados · '+report.services+' servicios');
+  tile('Pagos de facturas',money(report.invoiceTotal),invoices.length+' facturas con pagos este mes');
+  make(list,'p','Las liquidaciones y los pagos de facturas se muestran por separado. No se suman automáticamente, para evitar duplicidades.','sync-note');
+  const actions=make(list,'div',undefined,'pay-summary-actions');btn(actions,'Descargar cierre PDF','sync-primary').onclick=()=>{if(!fresh()||busy)return;try{const file=new Blob([monthlyPdf(report)],{type:'application/pdf'}),url=URL.createObjectURL(file),a=make(document.body,'a');a.href=url;a.download='LiLuc-cierre-'+bounds.start.slice(0,7)+'-'+report.scope.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9]+/g,'-').slice(0,60)+'.pdf';a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)}catch(e){tell('No se pudo generar el PDF: '+e.message,'error')}};
+  btn(actions,'Ver facturas de operarios').onclick=()=>{if(fresh()&&!busy)window.lilucSyncOpen('invoices',{kind:'worker',workerId:filterId||undefined})};
+  if(!filterId&&parts.length){const groups=new Map();for(const row of parts){if(!groups.has(row.worker_id))groups.set(row.worker_id,[]);groups.get(row.worker_id).push(row)}make(list,'h3','Totales de liquidaciones por operario');for(const group of groups.values()){const a=make(list,'article',undefined,'pay-row');const h=make(a,'div',undefined,'pay-row-head');make(h,'strong',group[0].worker_name);make(h,'strong',money(closeSum(group.map(p=>p.total_cents))),'pay-amount');make(a,'small',group.length+' partes pagados','sync-note')}}
+  make(list,'h3','Trabajos abonados');if(!parts.length)make(list,'p','No hay liquidaciones en este mes.','sync-note');parts.forEach(renderPaid);
+  make(list,'h3','Facturas de autónomos');if(!invoices.length)make(list,'p','No hay pagos de facturas de operarios en este mes.','sync-note');
+  for(const row of invoices){const a=make(list,'article',undefined,'pay-row'),head=make(a,'div',undefined,'pay-row-head');make(head,'strong',row.worker+' · '+row.number);make(head,'strong',money(row.monthPaid),'pay-amount');make(a,'p','Base de factura: '+(row.base==null?'No registrada':money(row.base))+' · Total factura: '+money(row.total),'sync-note');for(const p of row.payments)make(a,'p',closeDate(p.paid_on)+' · '+p.method+' · '+money(p.amount_cents)+(p.reference?' · '+p.reference:''),'sync-note')}
+ }
+
  function heading(row,parent,paid){
   const h=make(parent,'div',undefined,'pay-row-head'),left=make(h,'div');make(left,'strong',row.client_name||'Servicio');make(left,'small',(admin?row.worker_name+' · ':'')+date(row.service_ended_at));const badge=make(h,'span',paid?'Pagado':'Pendiente','pay-badge');badge.dataset.paid=String(paid);
  }
