@@ -53,7 +53,7 @@ window.lilucBindSwipe6513=(node,{key,dismiss})=>{
  node.addEventListener('click',e=>{if(performance.now()<suppressUntil){e.preventDefault();e.stopImmediatePropagation();}},true);
 };
 })();
-</script><script src="./modal64.js?v=645"></script><script src="./gps-client.js?v=external-63-clean"></script><meta name="theme-color" content="#171c22"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="LiLuc"><link rel="apple-touch-icon" href="./icon-192.png?v=logo-oficial2"><link rel="icon" href="./icon-512.png?v=logo-oficial2"><link rel="apple-touch-icon" href="./icon-512.png?v=logo-oficial2"><title>LiLuc · Pruebas · V65.13</title><style>*{box-sizing:border-box}body{font:16px system-ui;background:#f1f2f3;color:#222;margin:0}header{background:#242629;color:white;padding:22px}main{max-width:850px;margin:auto;padding:16px}section{background:white;border-radius:12px;padding:16px;margin-bottom:16px}input,select,button{font:inherit;padding:10px;border:1px solid #bbb;border-radius:7px;max-width:100%;margin:4px 0}input,select{width:100%}button{background:#292b2e;color:white;cursor:pointer}label{display:block;margin-top:8px}canvas{width:100%;height:130px;border:1px solid #aaa;touch-action:none;background:white}small{color:#666}.item{padding:10px 0;border-bottom:1px solid #ddd}.warn{color:#a34800}h2{font-size:19px}nav button{margin-right:5px}img{max-width:150px;border:1px solid #ddd}</style><header><button type="button" class="brand-home63" id="brandHome63" aria-label="Volver a Inicio" disabled><img class="brand" src="./icon-512.png?v=logo-oficial2" alt=""><span class="brand-copy63"><b>LiLuc STOCK</b><small>Reformas y Soluciones del hogar</small></span></button><span class="test">PRUEBAS · V65.13</span></header><main hidden><section id="home" class="office-dashboard" hidden>
+</script><script src="./modal64.js?v=645"></script><script src="./gps-client.js?v=external-63-clean"></script><meta name="theme-color" content="#171c22"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="LiLuc"><link rel="apple-touch-icon" href="./icon-192.png?v=logo-oficial2"><link rel="icon" href="./icon-512.png?v=logo-oficial2"><link rel="apple-touch-icon" href="./icon-512.png?v=logo-oficial2"><title>LiLuc · Pruebas · V65.14</title><style>*{box-sizing:border-box}body{font:16px system-ui;background:#f1f2f3;color:#222;margin:0}header{background:#242629;color:white;padding:22px}main{max-width:850px;margin:auto;padding:16px}section{background:white;border-radius:12px;padding:16px;margin-bottom:16px}input,select,button{font:inherit;padding:10px;border:1px solid #bbb;border-radius:7px;max-width:100%;margin:4px 0}input,select{width:100%}button{background:#292b2e;color:white;cursor:pointer}label{display:block;margin-top:8px}canvas{width:100%;height:130px;border:1px solid #aaa;touch-action:none;background:white}small{color:#666}.item{padding:10px 0;border-bottom:1px solid #ddd}.warn{color:#a34800}h2{font-size:19px}nav button{margin-right:5px}img{max-width:150px;border:1px solid #ddd}</style><header><button type="button" class="brand-home63" id="brandHome63" aria-label="Volver a Inicio" disabled><img class="brand" src="./icon-512.png?v=logo-oficial2" alt=""><span class="brand-copy63"><b>LiLuc STOCK</b><small>Reformas y Soluciones del hogar</small></span></button><span class="test">PRUEBAS · V65.14</span></header><main hidden><section id="home" class="office-dashboard" hidden>
   <div class="office-heading office-heading62">
     <div><h2>Inicio</h2><p id="officeDate" class="office-date"></p></div>
     <button type="button" class="office-create" data-office="new-service">＋ Nuevo servicio</button>
@@ -542,7 +542,7 @@ const lilucSupabase = window.supabase.createClient(
     }
     if(mode==='requests'){
       if(role==='worker'){const newReq=button(panel,'Nueva asistencia','sync-primary liluc-quick-history');newReq.onclick=()=>open('newRequest');}else el(panel,'p','Revisa las solicitudes, importes y presupuestos de los operarios.','sync-note');
-      const requestId=role==='admin'&&typeof initial.requestId==='string'?initial.requestId:null;if(requestId){const all=button(panel,'Ver todas las solicitudes','sync-secondary');all.onclick=()=>open('requests');}if(!requestId)await window.lilucCancelRequestsRender6512?.(panel,valid,role);const reload=requestList(panel,null,requestId);await reload();return;
+      const requestId=role==='admin'&&typeof initial.requestId==='string'?initial.requestId:null;if(requestId){const all=button(panel,'Ver todas las solicitudes','sync-secondary');all.onclick=()=>open('requests');}const cancellationId=typeof initial.cancellationRequestId==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(initial.cancellationRequestId)?initial.cancellationRequestId:null;if(cancellationId){const all=button(panel,'Ver todas las solicitudes','sync-secondary');all.onclick=()=>open('requests');await window.lilucCancelRequestsRender6512?.(panel,valid,role,cancellationId);return;}if(!requestId)await window.lilucCancelRequestsRender6512?.(panel,valid,role);const reload=requestList(panel,null,requestId);await reload();return;
     }
     if(role==='admin'){const hub=button(head,'Solicitudes','sync-secondary');hub.onclick=()=>open('requests');}else if(mode==='completed'){const payments=button(panel,'Mi actividad y pagos','sync-secondary sync-worker-payments');payments.onclick=()=>open('payments');const invoices=button(panel,'Mis facturas','sync-secondary sync-worker-payments');invoices.onclick=()=>open('invoices');}
 
@@ -3060,9 +3060,9 @@ body.control63 #home .geo-sidebar{min-width:0}
 .cancel6512-card .cancel6512-state[data-status="Rechazada"]{background:#3a292e;border-color:#a66b6b;color:#ffb9b9}
 .liluc-cancel-centre6512{color:#ffcbab!important;white-space:nowrap}
 .liluc-cancel-centre6512[data-pending=true]{background:#52362d!important;border-color:#b26c48!important}
-#cancel6512Alert{position:fixed;z-index:8000;top:calc(env(safe-area-inset-top,0px) + 60px);right:12px;width:min(440px,calc(100% - 24px));box-sizing:border-box;background:#283747;border:1px solid #b16c4f;color:#f4f6fb;border-radius:12px;padding:12px;box-shadow:0 8px 28px #0008}
-#cancel6512Alert p{font-size:13px;margin:6px 0 10px;color:#cbd7e3}
-#cancel6512Alert .cancel6512-row{display:flex;gap:8px;flex-wrap:wrap}
+#cancel6512Alert,#cancel6514WorkerAlert{position:fixed;z-index:8000;top:calc(env(safe-area-inset-top,0px) + 60px);right:12px;width:min(440px,calc(100% - 24px));box-sizing:border-box;background:#283747;border:1px solid #b16c4f;color:#f4f6fb;border-radius:12px;padding:12px;box-shadow:0 8px 28px #0008}
+#cancel6512Alert p,#cancel6514WorkerAlert p{font-size:13px;margin:6px 0 10px;color:#cbd7e3}
+#cancel6512Alert .cancel6512-row,#cancel6514WorkerAlert .cancel6512-row{display:flex;gap:8px;flex-wrap:wrap}
 @media(max-width:620px){.liluc-worker-cancel-dialog6512{padding:16px}.liluc-cancel-requests6512{padding:10px}.cancel6512-card .cancel6512-head{align-items:flex-start}}
 </style>
 <script>
@@ -3112,18 +3112,18 @@ body.control63 #home .geo-sidebar{min-width:0}
   };
  };
 
- window.lilucCancelRequestsRender6512=async function(parent,valid,role){
+ window.lilucCancelRequestsRender6512=async function(parent,valid,role,cancellationId=null){
   const admin=role==='admin',owner=roleKey(),eligible=()=>valid()&&roleKey()===owner;
   const box=make(parent,'section',undefined,'liluc-cancel-requests6512');
   const top=make(box,'div',undefined,'cancel6512-head');make(top,'h3',admin?'Solicitudes de anulación':'Mis solicitudes de anulación');
-  const count=make(top,'small','');const filter=make(box,'select');filter.setAttribute('aria-label','Estado de las solicitudes de anulación');for(const [v,t] of [[pending,'Pendientes de revisión'],['Aprobada','Aprobadas'],['Rechazada','Rechazadas'],['all','Todas']])filter.add(new Option(t,v));filter.value=admin?pending:'all';
+  const count=make(top,'small','');const filter=make(box,'select');filter.setAttribute('aria-label','Estado de las solicitudes de anulación');for(const [v,t] of [[pending,'Pendientes de revisión'],['Aprobada','Aprobadas'],['Rechazada','Rechazadas'],['all','Todas']])filter.add(new Option(t,v));filter.value=cancellationId?'all':admin?pending:'all';filter.hidden=!!cancellationId;
   const actions=make(box,'div',undefined,'cancel6512-head'),reload=btn(actions,'Actualizar'),prev=btn(actions,'Anterior'),next=btn(actions,'Siguiente');prev.hidden=next.hidden=true;
   const msg=make(box,'p','','sync-feedback');msg.setAttribute('role','status');const list=make(box,'div');list.style.display='grid';list.style.gap='9px';let busy=false,page=0;
   async function load(){
    if(!eligible()||busy)return;busy=true;reload.disabled=filter.disabled=prev.disabled=next.disabled=true;msg.textContent='Consultando solicitudes…';
-   try{let q=lilucSupabase.from(table).select('id,job_id,worker_id,worker_name,service_number,reason,comment,status,created_at,reviewed_at,decision_notes',{count:'exact'}).order('created_at',{ascending:false}).order('id').range(page*50,page*50+49);if(!admin)q=q.eq('worker_id',window.proId);if(filter.value!=='all')q=q.eq('status',filter.value);
+   try{let q=lilucSupabase.from(table).select('id,job_id,worker_id,worker_name,service_number,reason,comment,status,created_at,reviewed_at,decision_notes',{count:'exact'}).order('created_at',{ascending:false}).order('id').range(page*50,page*50+49);if(!admin)q=q.eq('worker_id',window.proId);if(cancellationId)q=q.eq('id',cancellationId);else if(filter.value!=='all')q=q.eq('status',filter.value);
     const r=await q;if(r.error)throw r.error;if(!eligible())return;const rows=r.data||[];list.replaceChildren();count.textContent=String(r.count??rows.length)+' solicitudes';prev.hidden=page===0;next.hidden=(page+1)*50>=(r.count??rows.length);msg.textContent='';
-    if(!rows.length)make(list,'p','No hay solicitudes con este estado.','sync-note');
+    if(!rows.length)make(list,'p',cancellationId?'Solicitud no disponible para esta cuenta.':'No hay solicitudes con este estado.','sync-note');
     for(const row of rows){
      const card=make(list,'article',undefined,'cancel6512-card'),head=make(card,'div',undefined,'cancel6512-head'),left=make(head,'div');make(left,'strong',service(row.service_number));make(left,'small',(admin?row.worker_name+' · ':'')+date(row.created_at));
      const state=make(head,'span',row.status,'cancel6512-state');state.dataset.status=row.status;
@@ -3167,5 +3167,59 @@ body.control63 #home .geo-sidebar{min-width:0}
   finally{polling=false}
  }
  window.lilucCancelPoll6512=poll;setInterval(poll,12000);window.addEventListener('focus',poll);document.addEventListener('visibilitychange',poll);poll();
+
+ // V65.14: open the exact authorized request from an OS notification.
+ // Never disclose a request using a push payload alone; RLS controls the lookup.
+ const validId=s=>typeof s==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s);
+ const link=new URL(location.href);let pendingOpen=validId(link.searchParams.get('anulacion'))?link.searchParams.get('anulacion'):null;
+ if(pendingOpen){link.searchParams.delete('anulacion');window.history.replaceState(null,'',link.href);}
+ let workerOwner='',workerSeen=null,workerNotice=null,workerBusy=false,workerHint=null;
+ const hideWorker=()=>{workerNotice?.remove();workerNotice=null};
+ async function openPending(){
+  if(!pendingOpen||!roleKey()||!['admin','worker'].includes(window.proRole)||!window.lilucSyncOpen)return;
+  const id=pendingOpen;pendingOpen=null;alertBox?.remove();alertBox=null;hideWorker();document.getElementById('navMore37').hidden=true;
+  try{await window.lilucSyncOpen('requests',{cancellationRequestId:id})}catch{}
+ }
+ function openCancel(id){if(validId(id)){pendingOpen=id;openPending()}}
+ function resetWorker(){
+  const session=window.proRole==='worker'?roleKey():'';
+  if(workerOwner===session)return;
+  workerOwner=session;workerSeen=null;hideWorker();workerHint=null;
+  if(session)try{const a=JSON.parse(localStorage.getItem('pruebas-v651:cancel-decisions-v6514:'+session)||'null');if(Array.isArray(a))workerSeen=new Set(a.filter(validId))}catch{}
+ }
+ function saveSeen(){if(workerOwner&&workerSeen)try{localStorage.setItem('pruebas-v651:cancel-decisions-v6514:'+workerOwner,JSON.stringify([...workerSeen].slice(-150)))}catch{}}
+ function notifyWorker(row,other){
+  hideWorker();const n=make(document.body,'aside',undefined);n.id='cancel6514WorkerAlert';n.setAttribute('role','status');workerNotice=n;
+  make(n,'strong',row.status==='Aprobada'?'Anulación aprobada':'Anulación rechazada');
+  make(n,'p',service(row.service_number)+' · Centro de Control'+(other?' · +'+other+' resoluciones':''));
+  const actions=make(n,'div',undefined,'cancel6512-row');btn(actions,'Ver solicitud','sync-primary').onclick=()=>openCancel(row.id);
+  const close=()=>{if(workerNotice===n)hideWorker()};btn(actions,'Cerrar').onclick=close;
+  window.lilucBindSwipe6513?.(n,{key:()=>workerNotice===n?row.id:'',dismiss:close});
+ }
+ async function pollWorker(){
+  resetWorker();if(!workerOwner||workerBusy||document.hidden)return;
+  const session=workerOwner,uid=window.proId;workerBusy=true;
+  try{
+   const r=await lilucSupabase.from(table).select('id,service_number,status,reviewed_at').eq('worker_id',uid).in('status',['Aprobada','Rechazada']).order('reviewed_at',{ascending:false}).limit(100);
+   if(r.error||workerOwner!==session||roleKey()!==session)return;
+   const rows=r.data||[],hint=workerHint;workerHint=null;
+   const fresh=rows.filter(x=>workerSeen?(!workerSeen.has(x.id)):x.id===hint);
+   if(!workerSeen)workerSeen=new Set();
+   for(const x of rows)workerSeen.add(x.id);saveSeen();
+   if(fresh.length)notifyWorker(fresh[0],fresh.length-1);
+  }catch{}finally{workerBusy=false}
+ }
+ if('serviceWorker'in navigator)navigator.serviceWorker.addEventListener('message',e=>{
+  if(e.data?.type==='liluc-cancel-open6514'&&validId(e.data.requestId))openCancel(e.data.requestId);
+  else if(e.data?.type==='liluc-cancel-refresh6514'&&validId(e.data.requestId)){
+   if(window.proRole==='admin')poll();
+   else if(window.proRole==='worker'){resetWorker();workerHint=e.data.requestId;pollWorker()}
+  }
+ });
+ const refreshBefore=window.proRefresh;window.proRefresh=()=>{refreshBefore();resetWorker();setTimeout(()=>{if(pendingOpen)openPending();pollWorker()},0)};
+ setInterval(()=>{if(pendingOpen)openPending();pollWorker()},12000);
+ window.addEventListener('focus',()=>{openPending();pollWorker()});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden){openPending();pollWorker()}});
+ openPending();pollWorker();
 })();
 </script>
