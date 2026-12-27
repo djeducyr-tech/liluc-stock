@@ -17,7 +17,43 @@
   return {split,closed};
 });
 
-</script><script src="./modal64.js?v=645"></script><script src="./gps-client.js?v=external-63-clean"></script><meta name="theme-color" content="#171c22"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="LiLuc"><link rel="apple-touch-icon" href="./icon-192.png?v=logo-oficial2"><link rel="icon" href="./icon-512.png?v=logo-oficial2"><link rel="apple-touch-icon" href="./icon-512.png?v=logo-oficial2"><title>LiLuc · Pruebas · V65.12</title><style>*{box-sizing:border-box}body{font:16px system-ui;background:#f1f2f3;color:#222;margin:0}header{background:#242629;color:white;padding:22px}main{max-width:850px;margin:auto;padding:16px}section{background:white;border-radius:12px;padding:16px;margin-bottom:16px}input,select,button{font:inherit;padding:10px;border:1px solid #bbb;border-radius:7px;max-width:100%;margin:4px 0}input,select{width:100%}button{background:#292b2e;color:white;cursor:pointer}label{display:block;margin-top:8px}canvas{width:100%;height:130px;border:1px solid #aaa;touch-action:none;background:white}small{color:#666}.item{padding:10px 0;border-bottom:1px solid #ddd}.warn{color:#a34800}h2{font-size:19px}nav button{margin-right:5px}img{max-width:150px;border:1px solid #ddd}</style><header><button type="button" class="brand-home63" id="brandHome63" aria-label="Volver a Inicio" disabled><img class="brand" src="./icon-512.png?v=logo-oficial2" alt=""><span class="brand-copy63"><b>LiLuc STOCK</b><small>Reformas y Soluciones del hogar</small></span></button><span class="test">PRUEBAS · V65.12</span></header><main hidden><section id="home" class="office-dashboard" hidden>
+</script><script id="liluc-swipe-v6513">
+/* Dismiss presentation only: never changes a service or marks a chat as read. */
+(()=>{
+'use strict';
+window.lilucBindSwipe6513=(node,{key,dismiss})=>{
+ let gesture=null,suppressUntil=0;
+ const clear=()=>{gesture=null;node.style.removeProperty('transform');node.style.removeProperty('opacity');node.style.removeProperty('transition');};
+ const eligible=()=>window.proRole==='worker'&&!node.hidden&&!!key();
+ node.style.touchAction='pan-y pinch-zoom';
+ node.addEventListener('pointerdown',e=>{
+  if(!eligible()||e.isPrimary===false||!['touch','pen'].includes(e.pointerType)||e.target?.closest?.('input,textarea,select,[contenteditable=true]'))return;
+  clear();gesture={id:e.pointerId,x:e.clientX,y:e.clientY,t:e.timeStamp,key:key(),locked:false};
+ });
+ node.addEventListener('pointermove',e=>{
+  const g=gesture;if(!g||e.pointerId!==g.id)return;
+  if(!eligible()||key()!==g.key){clear();return;}
+  const dx=e.clientX-g.x,dy=e.clientY-g.y;
+  if(!g.locked){
+   if(Math.abs(dy)>12&&Math.abs(dy)>Math.abs(dx)){clear();return;}
+   if(Math.abs(dx)<12||Math.abs(dx)<Math.abs(dy)*1.25)return;
+   g.locked=true;node.style.transition='none';try{node.setPointerCapture(e.pointerId)}catch{}
+  }
+  if(e.cancelable)e.preventDefault();
+  node.style.transform='translateX('+dx+'px)';node.style.opacity=String(Math.max(.25,1-Math.abs(dx)/Math.max(180,node.offsetWidth||300)));
+ },{passive:false});
+ node.addEventListener('pointerup',e=>{
+  const g=gesture;if(!g||e.pointerId!==g.id)return;
+  const dx=e.clientX-g.x,dy=e.clientY-g.y,elapsed=Math.max(1,e.timeStamp-g.t);
+  const commit=g.locked&&eligible()&&key()===g.key&&Math.abs(dx)>Math.abs(dy)*1.25&&(Math.abs(dx)>=Math.min(90,Math.max(56,(node.offsetWidth||300)*.23))||(Math.abs(dx)>=40&&Math.abs(dx)/elapsed>.55));
+  if(g.locked){suppressUntil=performance.now()+400;if(e.cancelable)e.preventDefault();}
+  clear();if(commit)dismiss();
+ });
+ node.addEventListener('pointercancel',e=>{if(gesture?.id===e.pointerId)clear()});node.addEventListener('lostpointercapture',e=>{if(e.target===node&&gesture?.id===e.pointerId)clear()});
+ node.addEventListener('click',e=>{if(performance.now()<suppressUntil){e.preventDefault();e.stopImmediatePropagation();}},true);
+};
+})();
+</script><script src="./modal64.js?v=645"></script><script src="./gps-client.js?v=external-63-clean"></script><meta name="theme-color" content="#171c22"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="LiLuc"><link rel="apple-touch-icon" href="./icon-192.png?v=logo-oficial2"><link rel="icon" href="./icon-512.png?v=logo-oficial2"><link rel="apple-touch-icon" href="./icon-512.png?v=logo-oficial2"><title>LiLuc · Pruebas · V65.13</title><style>*{box-sizing:border-box}body{font:16px system-ui;background:#f1f2f3;color:#222;margin:0}header{background:#242629;color:white;padding:22px}main{max-width:850px;margin:auto;padding:16px}section{background:white;border-radius:12px;padding:16px;margin-bottom:16px}input,select,button{font:inherit;padding:10px;border:1px solid #bbb;border-radius:7px;max-width:100%;margin:4px 0}input,select{width:100%}button{background:#292b2e;color:white;cursor:pointer}label{display:block;margin-top:8px}canvas{width:100%;height:130px;border:1px solid #aaa;touch-action:none;background:white}small{color:#666}.item{padding:10px 0;border-bottom:1px solid #ddd}.warn{color:#a34800}h2{font-size:19px}nav button{margin-right:5px}img{max-width:150px;border:1px solid #ddd}</style><header><button type="button" class="brand-home63" id="brandHome63" aria-label="Volver a Inicio" disabled><img class="brand" src="./icon-512.png?v=logo-oficial2" alt=""><span class="brand-copy63"><b>LiLuc STOCK</b><small>Reformas y Soluciones del hogar</small></span></button><span class="test">PRUEBAS · V65.13</span></header><main hidden><section id="home" class="office-dashboard" hidden>
   <div class="office-heading office-heading62">
     <div><h2>Inicio</h2><p id="officeDate" class="office-date"></p></div>
     <button type="button" class="office-create" data-office="new-service">＋ Nuevo servicio</button>
@@ -1064,6 +1100,8 @@ const pdf=button(p,'Ver parte firmado / Guardar PDF','sync-secondary');pdf.oncli
     finally{if(request===alertEpoch)alertBusy=false;}
   }
   dismissAlert.onclick=()=>{if(!notice.hidden&&!alertOpening)acknowledgeAlert(pendingAlerts()[0]);};
+  dismissAlert.setAttribute('aria-label','Ocultar aviso de asignación sin cambiar el servicio');
+  window.lilucBindSwipe6513?.(notice,{key:()=>!alertOpening&&alertShown,dismiss:()=>dismissAlert.onclick()});
   viewAlert.onclick=async()=>{
     if(notice.hidden||alertOpening||!alertOwner||alertSession()!==alertOwner)return;
     const row=pendingAlerts()[0];if(!row)return;
@@ -2650,8 +2688,7 @@ main:has(#home:not([hidden])){max-width:1480px!important;width:100%;padding:clam
 #syncPanel40 .sync-push49-state[data-state=warning]{color:#ffd096}
 </style>
 <script src="./push-client.js?v=645"></script>
-<script src="./chat-client.js?v=646-desktop"></script>
-<script src="./contact-client.js?v=645"></script>
+<script src="./worker-notices-v6513.js?v=6513"></script>
 <style id="liluc-v60-ui">
 #home .office-search60{margin:0 0 16px}
 .liluc-search60{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;margin:10px 0 16px;min-width:0}
