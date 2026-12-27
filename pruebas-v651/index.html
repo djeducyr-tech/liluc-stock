@@ -17,7 +17,7 @@
   return {split,closed};
 });
 
-</script><script src="./modal64.js?v=645"></script><script src="./gps-client.js?v=external-63-clean"></script><meta name="theme-color" content="#171c22"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="LiLuc"><link rel="apple-touch-icon" href="./icon-192.png?v=logo-oficial2"><link rel="icon" href="./icon-512.png?v=logo-oficial2"><link rel="apple-touch-icon" href="./icon-512.png?v=logo-oficial2"><title>LiLuc</title><style>*{box-sizing:border-box}body{font:16px system-ui;background:#f1f2f3;color:#222;margin:0}header{background:#242629;color:white;padding:22px}main{max-width:850px;margin:auto;padding:16px}section{background:white;border-radius:12px;padding:16px;margin-bottom:16px}input,select,button{font:inherit;padding:10px;border:1px solid #bbb;border-radius:7px;max-width:100%;margin:4px 0}input,select{width:100%}button{background:#292b2e;color:white;cursor:pointer}label{display:block;margin-top:8px}canvas{width:100%;height:130px;border:1px solid #aaa;touch-action:none;background:white}small{color:#666}.item{padding:10px 0;border-bottom:1px solid #ddd}.warn{color:#a34800}h2{font-size:19px}nav button{margin-right:5px}img{max-width:150px;border:1px solid #ddd}</style><header><button type="button" class="brand-home63" id="brandHome63" aria-label="Volver a Inicio" disabled><img class="brand" src="./icon-512.png?v=logo-oficial2" alt=""><span class="brand-copy63"><b>LiLuc STOCK</b><small>Reformas y Soluciones del hogar</small></span></button><span class="test">PRUEBAS · V65.2</span></header><main hidden><section id="home" class="office-dashboard" hidden>
+</script><script src="./modal64.js?v=645"></script><script src="./gps-client.js?v=external-63-clean"></script><meta name="theme-color" content="#171c22"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="LiLuc"><link rel="apple-touch-icon" href="./icon-192.png?v=logo-oficial2"><link rel="icon" href="./icon-512.png?v=logo-oficial2"><link rel="apple-touch-icon" href="./icon-512.png?v=logo-oficial2"><title>LiLuc</title><style>*{box-sizing:border-box}body{font:16px system-ui;background:#f1f2f3;color:#222;margin:0}header{background:#242629;color:white;padding:22px}main{max-width:850px;margin:auto;padding:16px}section{background:white;border-radius:12px;padding:16px;margin-bottom:16px}input,select,button{font:inherit;padding:10px;border:1px solid #bbb;border-radius:7px;max-width:100%;margin:4px 0}input,select{width:100%}button{background:#292b2e;color:white;cursor:pointer}label{display:block;margin-top:8px}canvas{width:100%;height:130px;border:1px solid #aaa;touch-action:none;background:white}small{color:#666}.item{padding:10px 0;border-bottom:1px solid #ddd}.warn{color:#a34800}h2{font-size:19px}nav button{margin-right:5px}img{max-width:150px;border:1px solid #ddd}</style><header><button type="button" class="brand-home63" id="brandHome63" aria-label="Volver a Inicio" disabled><img class="brand" src="./icon-512.png?v=logo-oficial2" alt=""><span class="brand-copy63"><b>LiLuc STOCK</b><small>Reformas y Soluciones del hogar</small></span></button><span class="test">PRUEBAS · V65.3</span></header><main hidden><section id="home" class="office-dashboard" hidden>
   <div class="office-heading office-heading62">
     <div><h2>Inicio</h2><p id="officeDate" class="office-date"></p></div>
     <button type="button" class="office-create" data-office="new-service">＋ Nuevo servicio</button>
@@ -1990,9 +1990,9 @@ window.lilucPaymentsRender=async function(panel,valid,role,initial={}){
   for(const x of row.items||[]){const line=make(detail,'div',undefined,'pay-item');const l=make(line,'div');make(l,'strong',x.code+' · '+x.concept);make(l,'small',x.trade+' · '+(x.qty100/100).toLocaleString('es-ES')+' '+x.unit+' × '+money(x.price_cents));make(line,'strong',money(x.line_cents))}
   make(detail,'p','Pago registrado: '+date(row.paid_at)+' · '+row.payment_method,'sync-note');if(row.payment_reference)make(detail,'p','Referencia: '+row.payment_reference,'sync-note');make(detail,'div','Total abonado: '+money(row.total_cents),'pay-total');
  }
- // V65.2 — separate source catalog; no automatic changes to payable rates.
+ // V65.3 — single editable reference price; historical secondary tariffs stay in the database.
  const catalogTable='liluc_catalog_v66',historyTable='liluc_catalog_history_v66';
- const catalogCols='id,code,trade,category,concept,unit,red_cents,grey_cents,d_cents,worker_price_cents,active,source_page,revision,updated_at';
+ const catalogCols='id,code,trade,category,concept,unit,red_cents,active,source_page,revision,updated_at';
  const catalogMoney=v=>v==null?'Sin importe':money(v);
  const searchKey=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
  function catalogCents(v){
@@ -2006,12 +2006,12 @@ window.lilucPaymentsRender=async function(panel,valid,role,initial={}){
  function renderCatalog(rows,fresh){
   const toolbar=make(list,'div',undefined,'catalog-toolbar');
   make(toolbar,'h3','Catálogo de baremos');
-  make(toolbar,'p','Tarifas del documento de referencia. El pago al operario se configura por separado y no se aplica automáticamente a una liquidación.','sync-note');
+  make(toolbar,'p','El precio del baremo es de referencia. El pago al operario se configura en Tarifas de pago.','sync-note');
   const controls=make(toolbar,'div',undefined,'catalog-controls');
   const search=label(controls,'Buscar código o trabajo');search.type='search';search.placeholder='Ej. F44, grifo, alicatado…';search.value=catalogFilters.text;
   const tradeSel=label(controls,'Gremio','select');opt(tradeSel,'','Todos los gremios');
   const tradeNames=[...new Set([...trades,...rows.map(x=>x.trade)])].sort((a,b)=>a.localeCompare(b,'es'));tradeNames.forEach(v=>opt(tradeSel,v));tradeSel.value=catalogFilters.trade;
-  const stateSel=label(controls,'Estado','select');for(const [v,t] of [['all','Todos'],['active','Activos'],['inactive','Desactivados'],['pending','Pago sin definir']])opt(stateSel,v,t);stateSel.value=catalogFilters.state;
+  const stateSel=label(controls,'Estado','select');for(const [v,t] of [['all','Todos'],['active','Activos'],['inactive','Desactivados']])opt(stateSel,v,t);stateSel.value=catalogFilters.state;
   const mainActions=make(toolbar,'div',undefined,'pay-list-actions');const add=btn(mainActions,'＋ Nuevo baremo','sync-primary');
   const count=make(mainActions,'span','','sync-note');const results=make(list,'div',undefined,'catalog-results');
   const pagination=make(list,'div',undefined,'pay-pager'),back=btn(pagination,'Anterior'),pageLabel=make(pagination,'span',''),forward=btn(pagination,'Siguiente');
@@ -2028,13 +2028,9 @@ window.lilucPaymentsRender=async function(panel,valid,role,initial={}){
    const category=label(grid,'Categoría (opcional)');category.value=x?.category||'';
    const unit=label(grid,'Unidad (opcional)');unit.placeholder='ud., m², ml, h…';unit.maxLength=24;unit.value=x?.unit||'';
    const conceptLabel=make(f,'label','Descripción y condiciones');const concept=make(conceptLabel,'textarea');concept.rows=4;concept.required=true;concept.maxLength=4000;concept.value=x?.concept||'';
-   make(f,'h4','Tarifas de referencia (€)');
-   const prices=make(f,'div',undefined,'catalog-prices');
-   const amounts={};
-   for(const [key,title] of [['red_cents','Rojo'],['grey_cents','Gris'],['d_cents','D'],['worker_price_cents','Pago operario (propuesto)']]){
-    const field=label(prices,title);field.inputMode='decimal';field.placeholder='Sin definir';field.value=x?.[key]==null?'':(x[key]/100).toFixed(2);amounts[key]=field;
-   }
-   make(f,'p','Deja vacío si requiere valoración o si el pago aún no se ha acordado. Cero es un importe explícito.','sync-note');
+   const prices=make(f,'div',undefined,'catalog-single-price');
+   const price=label(prices,'Precio del baremo (€)');price.inputMode='decimal';price.placeholder='A valorar';price.value=x?.red_cents==null?'':(x.red_cents/100).toFixed(2);
+   make(f,'p','Deja vacío si requiere valoración. Cero es un importe explícito.','sync-note');
    const active=label(f,'Estado','select');opt(active,'yes','Activo');opt(active,'no','Desactivado');active.value=x?.active===false?'no':'yes';
    const actions=make(f,'div',undefined,'pay-list-actions');
    const save=btn(actions,'Guardar baremo','sync-primary');save.type='submit';btn(actions,'Cancelar').onclick=()=>{if(!busy){editorEpoch++;closeEditor()}};
@@ -2053,7 +2049,7 @@ window.lilucPaymentsRender=async function(panel,valid,role,initial={}){
       for(const row of r.data||[]){
        const s=row.snapshot||{};const item=make(historyList,'article',undefined,'catalog-history-row');
        make(item,'strong','Revisión '+row.revision+' · '+date(row.changed_at));make(item,'p',s.code+' · '+s.concept);
-       make(item,'p','Rojo: '+catalogMoney(s.red_cents)+' · Gris: '+catalogMoney(s.grey_cents)+' · D: '+catalogMoney(s.d_cents)+' · Pago: '+catalogMoney(s.worker_price_cents));
+       make(item,'p','Precio: '+catalogMoney(s.red_cents));
       }
       if(!(r.data||[]).length)make(historyList,'p','No hay revisiones anteriores.');
       if((r.data||[]).length===100)make(historyList,'small','Últimas 100 revisiones.','sync-note');
@@ -2065,7 +2061,7 @@ window.lilucPaymentsRender=async function(panel,valid,role,initial={}){
     try{
      if(!code.value.trim()||!trade.value.trim()||!concept.value.trim())throw Error('Completa código, gremio y descripción.');
      const row={code:code.value.trim().toUpperCase(),trade:trade.value.trim(),category:category.value.trim()||null,concept:concept.value.trim(),unit:unit.value.trim()||null,active:active.value==='yes'};
-     for(const [k,field] of Object.entries(amounts))row[k]=catalogCents(field.value);
+     row.red_cents=catalogCents(price.value);
      toggleBusy(true);for(const field of f.elements)field.disabled=true;
      let q=x?lilucSupabase.from(catalogTable).update(row).eq('id',x.id).eq('revision',x.revision):lilucSupabase.from(catalogTable).insert(row);
      const r=await q.select('id,revision').maybeSingle();if(r.error)throw r.error;
@@ -2082,7 +2078,7 @@ window.lilucPaymentsRender=async function(panel,valid,role,initial={}){
    if(!fresh())return;if(reset)catalogFilters.page=0;
    catalogFilters.text=search.value;catalogFilters.trade=tradeSel.value;catalogFilters.state=stateSel.value;
    const key=searchKey(search.value.trim()),filter=stateSel.value;
-   const filtered=rows.filter(x=>(!key||searchKey([x.code,x.concept,x.trade,x.category].join(' ')).includes(key))&&(!tradeSel.value||x.trade===tradeSel.value)&&(filter==='all'||filter==='active'&&x.active||filter==='inactive'&&!x.active||filter==='pending'&&x.worker_price_cents==null));
+   const filtered=rows.filter(x=>(!key||searchKey([x.code,x.concept,x.trade,x.category].join(' ')).includes(key))&&(!tradeSel.value||x.trade===tradeSel.value)&&(filter==='all'||filter==='active'&&x.active||filter==='inactive'&&!x.active));
    const pageSize=25,maxPage=Math.max(0,Math.ceil(filtered.length/pageSize)-1);catalogFilters.page=Math.min(catalogFilters.page,maxPage);
    const from=catalogFilters.page*pageSize,pageRows=filtered.slice(from,from+pageSize);
    count.textContent=filtered.length+' de '+rows.length+' baremos';results.replaceChildren();
@@ -2091,12 +2087,10 @@ window.lilucPaymentsRender=async function(panel,valid,role,initial={}){
     const card=make(results,'article',undefined,'pay-row catalog-row');
     const head=make(card,'div',undefined,'catalog-row-head'),titles=make(head,'div');
     make(titles,'strong',r.code+' · '+r.trade);make(titles,'small',[r.category,r.unit,r.active?'Activo':'Desactivado'].filter(Boolean).join(' · '));
-    btn(head,'Editar').onclick=()=>edit(r);
+    const priceAndEdit=make(head,'div',undefined,'catalog-row-actions');
+    const val=make(priceAndEdit,'strong',r.red_cents==null?'A valorar':money(r.red_cents),'catalog-price'+(r.red_cents==null?' catalog-unset':''));val.setAttribute('aria-label','Precio del baremo: '+val.textContent);
+    btn(priceAndEdit,'Editar').onclick=()=>edit(r);
     make(card,'p',r.concept,'catalog-concept');
-    const g=make(card,'div',undefined,'catalog-values');
-    for(const [v,key] of [['Rojo','red_cents'],['Gris','grey_cents'],['D','d_cents'],['Pago operario','worker_price_cents']]){
-     const col=make(g,'div');make(col,'small',v);const val=make(col,'strong',r[key]==null?(key==='worker_price_cents'?'Pendiente':'A valorar'):money(r[key]));if(r[key]==null)val.className='catalog-unset';
-    }
    }
    pageLabel.textContent=filtered.length?(from+1)+'–'+(from+pageRows.length)+' de '+filtered.length:'0 resultados';
    back.disabled=catalogFilters.page===0;forward.disabled=catalogFilters.page>=maxPage;
@@ -2633,13 +2627,14 @@ body.control63 #home .geo-sidebar{min-width:0}
 .liluc-payments .catalog-row-head small{display:block;color:#aabed0;margin-top:3px}
 .liluc-payments .catalog-row-head button{flex:none}
 .liluc-payments .catalog-concept{line-height:1.45;margin:0;font-size:14px;overflow-wrap:anywhere}
-.liluc-payments .catalog-values,.liluc-payments .catalog-prices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
-.liluc-payments .catalog-values>div{background:#15212c;border:1px solid #344d61;border-radius:8px;padding:8px;min-width:0}
-.liluc-payments .catalog-values small{display:block;color:#b9c9d8;font-size:12px}
-.liluc-payments .catalog-values strong{display:block;margin-top:3px;color:#e5edf6;font-size:14px;overflow-wrap:anywhere}
-.liluc-payments .catalog-values strong.catalog-unset{color:#efc982;font-size:13px}
+.liluc-payments .catalog-row-actions{display:flex;align-items:center;justify-content:flex-end;gap:12px;flex-shrink:0}
+.liluc-payments .catalog-price{font-size:17px;font-variant-numeric:tabular-nums;color:#e5edf6;white-space:nowrap}
+.liluc-payments .catalog-price.catalog-unset{color:#efc982;font-size:13px}
+.liluc-payments .catalog-single-price{max-width:260px;margin-top:8px}
+.liluc-payments .catalog-single-price label{display:block;font-weight:600;color:#d4e1ed}
+.liluc-payments .catalog-single-price input{width:100%;margin:5px 0 0;min-height:44px;font-size:16px}
 .liluc-payments .catalog-history-row{padding:9px 0;border-bottom:1px solid #405669}
 .liluc-payments .catalog-history-row p{margin:5px 0;font-size:13px}
 .liluc-payments .pay-editor textarea{width:100%;min-height:85px;resize:vertical;font:inherit}
-@media(max-width:620px){.liluc-payments .catalog-controls{grid-template-columns:1fr 1fr}.liluc-payments .catalog-controls label:first-child{grid-column:1/-1}.liluc-payments .catalog-values,.liluc-payments .catalog-prices{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.liluc-payments .catalog-controls{grid-template-columns:1fr 1fr}.liluc-payments .catalog-controls label:first-child{grid-column:1/-1}.liluc-payments .catalog-row-actions{gap:7px}.liluc-payments .catalog-price{font-size:15px}}
 </style>
