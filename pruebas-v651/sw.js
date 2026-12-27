@@ -6,6 +6,14 @@ self.addEventListener('activate',event=>event.waitUntil(self.clients.claim()));
 self.addEventListener('push',event=>{
   let payload={};try{payload=event.data?.json()||{}}catch{}
   const urgent=payload.urgent===true,jobId=validId(payload.jobId)?payload.jobId:null;
+  if(payload.kind==='cancellation6514'&&validId(payload.eventId)&&validId(payload.requestId)&&['requested','approved','rejected'].includes(payload.decision)){
+    const titles={requested:'Solicitud de anulación',approved:'Anulación aprobada',rejected:'Anulación rechazada'};
+    const n=typeof payload.serviceNumber==='string'&&/^\d{1,15}$/.test(payload.serviceNumber)?payload.serviceNumber.padStart(6,'0'):'';
+    const admin=payload.decision==='requested',body=(n?'Servicio '+n+' · ':'')+(admin?'Pendiente de revisión por el Centro de Control.':'Consulta la decisión de oficina en LiLuc.');
+    const data={kind:'cancellation6514',requestId:payload.requestId,decision:payload.decision};
+    const show=self.registration.showNotification('LiLuc · '+titles[payload.decision],{body,icon:new URL('icon-192.png?v=logo-oficial2',root).href,badge:new URL('icon-192.png?v=logo-oficial2',root).href,tag:'liluc-cancel-'+payload.eventId,renotify:false,silent:false,requireInteraction:admin,vibrate:[250,120,250],data});
+    event.waitUntil(Promise.all([show,self.clients.matchAll({type:'window',includeUncontrolled:true}).then(clients=>clients.filter(c=>c.url.startsWith(root)).forEach(c=>c.postMessage({type:'liluc-cancel-refresh6514',requestId:payload.requestId,decision:payload.decision})))]));return;
+  }
   if(payload.kind==='assignment63'&&validId(payload.eventId)&&['accepted','rejected','started','arrival','near','confirmed','modified','no_contact','finished','finished_notes'].includes(payload.decision)){
     const states={accepted:['Servicio aceptado','ha aceptado el servicio'],rejected:['Servicio rechazado','ha rechazado el servicio'],started:['Trabajo iniciado','ha iniciado el servicio'],arrival:['Llegada confirmada','ha confirmado la llegada al servicio'],near:['Cercanía al domicilio','está cerca de la dirección del servicio (pendiente de confirmar)'],confirmed:['Cita confirmada','ha confirmado la cita del servicio'],modified:['Cita modificada','ha modificado la cita del servicio'],no_contact:['Cliente no localizado','no ha localizado al cliente del servicio'],finished:['Servicio finalizado','ha finalizado el servicio'],finished_notes:['Finalizado con observaciones','ha finalizado con observaciones el servicio']},state=states[payload.decision],n=typeof payload.serviceNumber==='string'&&/^\d{1,15}$/.test(payload.serviceNumber)?payload.serviceNumber.padStart(6,'0'):'',name=typeof payload.workerName==='string'?payload.workerName.slice(0,80):'Operario';
     const options={body:name+' '+state[1]+(n?' '+n:'')+'.',icon:new URL('icon-192.png?v=logo-oficial2',root).href,badge:new URL('icon-192.png?v=logo-oficial2',root).href,tag:'liluc-assignment63-'+payload.eventId,renotify:false,silent:false,vibrate:[180,100,180],data:{kind:'assignment63',serviceNumber:n}};
@@ -47,6 +55,11 @@ self.addEventListener('notificationclick',event=>{
   event.waitUntil((async()=>{
     const clients=await self.clients.matchAll({type:'window',includeUncontrolled:true});
     const scoped=clients.filter(c=>c.url.startsWith(root)&&new URL(c.url).origin===new URL(root).origin);
+    if(data.kind==='cancellation6514'&&validId(data.requestId)){
+      const client=scoped.find(c=>new URL(c.url).searchParams.get('desktop-companion')!=='1'&&new URL(c.url).searchParams.get('control')!=='1')||scoped[0];
+      if(client){await client.focus();client.postMessage({type:'liluc-cancel-open6514',requestId:data.requestId});return;}
+      const target=new URL(root);target.searchParams.set('anulacion',data.requestId);target.searchParams.set('v','6514');await self.clients.openWindow(target.href);return;
+    }
     if(data.kind==='assignment63'){
       const client=scoped.find(c=>new URL(c.url).searchParams.get('control')!=='1')||scoped[0];
       if(client){await client.focus();client.postMessage({type:'liluc-assignment63-open',serviceNumber:data.serviceNumber});return;}
