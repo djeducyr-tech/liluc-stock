@@ -2030,7 +2030,7 @@ window.lilucPaymentsRender=async function(panel,valid,role,initial={}){
    if(commands.length)pages.push(commands);
    commands=[];rect(0,842,595,65,navy);
    write('LiLuc',L,811,23,true,'1 1 1');write('Reformas y soluciones del hogar',L,792,9,false,'0.90 0.92 0.94');
-   write(report.review?(report.review.status==='confirmed'?'LISTADO CONFIRMADO':'BORRADOR DE SERVICIOS'):'LIQUIDACIÓN MENSUAL',R,811,15,true,'1 1 1','right');write(report.period,R,792,10,false,'0.90 0.92 0.94','right');
+   write(report.review?(report.replaced?'LISTADO REEMPLAZADO':report.review.status==='confirmed'?'LISTADO CONFIRMADO':'BORRADOR DE SERVICIOS'):'LIQUIDACIÓN MENSUAL',R,811,15,true,'1 1 1','right');write(report.period,R,792,10,false,'0.90 0.92 0.94','right');
    y=756;write(period,L,y,10,true);y-=15;
    for(const s of wrap(scope,W,10,true)){write(s,L,y,10,true);y-=13}
    if(!pages.length){write('Emitido: '+report.generated,R,756,8,false,muted,'right')}
@@ -2078,7 +2078,7 @@ window.lilucPaymentsRender=async function(panel,valid,role,initial={}){
   if(!(report.drafts||[]).length&&!report.parts.length&&!report.invoices.length){write('No hay movimientos en este periodo.',L,y-11,10,false,muted);y-=24}
   pages.push(commands);
   const objs=['','<< /Type /Catalog /Pages 2 0 R >>','', '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>','<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'],kids=[];
-  for(let i=0;i<pages.length;i++){commands=pages[i];line(46);write(report.review?'Revisión '+report.review.revision+' · '+reviewStatus(report.review.status)+' · No acredita un pago ni constituye factura.':'Pendientes por fecha de trabajo; abonados por fecha de pago.',L,34,8,false,muted);write(report.review?'IVA previsto, sujeto a la factura correspondiente.':'Facturas y liquidaciones: importes separados para evitar duplicidades.',L,23,8,false,muted);write('Página '+(i+1)+' de '+pages.length,R,23,8,false,muted,'right');const body=commands.join('\n'),p=objs.length;kids.push(p+' 0 R');objs.push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents '+(p+1)+' 0 R >>','<< /Length '+body.length+' >>\nstream\n'+body+'\nendstream')}
+  for(let i=0;i<pages.length;i++){commands=pages[i];line(46);write(report.review?'Revisión '+report.review.revision+' · '+(report.replaced?'Reemplazado':reviewStatus(report.review.status))+' · No acredita un pago ni constituye factura.':'Pendientes por fecha de trabajo; abonados por fecha de pago.',L,34,8,false,muted);write(report.review?'IVA previsto, sujeto a la factura correspondiente.':'Facturas y liquidaciones: importes separados para evitar duplicidades.',L,23,8,false,muted);write('Página '+(i+1)+' de '+pages.length,R,23,8,false,muted,'right');const body=commands.join('\n'),p=objs.length;kids.push(p+' 0 R');objs.push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents '+(p+1)+' 0 R >>','<< /Length '+body.length+' >>\nstream\n'+body+'\nendstream')}
   objs[2]='<< /Type /Pages /Count '+pages.length+' /Kids ['+kids.join(' ')+'] >>';
   let pdf='%PDF-1.4\n',offsets=[0];for(let n=1;n<objs.length;n++){offsets.push(pdf.length);pdf+=n+' 0 obj\n'+objs[n]+'\nendobj\n'}const xref=pdf.length;pdf+='xref\n0 '+objs.length+'\n0000000000 65535 f \n'+offsets.slice(1).map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n<< /Size '+objs.length+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF\n';return pdf
  }
@@ -2138,17 +2138,67 @@ window.lilucPaymentsRender=async function(panel,valid,role,initial={}){
    }catch(e){if(fresh())tell('No se pudo enviar: '+e.message,'error')}finally{if(fresh()){toggleBusy(false);send.disabled=false;vat.disabled=false}}
   };
  }
- function reviewPdf(row,name){
+  // V65.10: export the immutable, customer-free review snapshot as a real .xlsx file.
+  function reviewWorkbook(row,name,replaced=false){
+   const enc=new TextEncoder(),xml=v=>String(v??'').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+   const main='http://schemas.openxmlformats.org/spreadsheetml/2006/main',rel='http://schemas.openxmlformats.org/officeDocument/2006/relationships',pkg='http://schemas.openxmlformats.org/package/2006/relationships';
+   const header='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+   const lines=[];
+   function add(cells,style=0,height){
+    const n=lines.length+1;
+    const c=cells.map((v,i)=>{const a=String.fromCharCode(65+i)+n,s=Array.isArray(style)?style[i]||0:style;if(typeof v==='number'){if(!Number.isFinite(v))throw Error('Importe o cantidad no válido');return '<c r="'+a+'" s="'+s+'"><v>'+v+'</v></c>'}return '<c r="'+a+'" s="'+s+'" t="inlineStr"><is><t xml:space="preserve">'+xml(v)+'</t></is></c>'}).join('');
+    lines.push('<row r="'+n+'"'+(height?' ht="'+height+'" customHeight="1"':'')+'>'+c+'</row>');
+   }
+   const b=monthlyBounds(row.period_start.slice(0,4),row.period_start.slice(5,7)),last=new Date(Date.parse(b.end+'T00:00:00Z')-86400000).toISOString().slice(0,10);
+   const fullDate=v=>v?new Date(v).toLocaleDateString('es-ES',{timeZone:'Europe/Madrid',day:'2-digit',month:'2-digit',year:'numeric'}):'';
+   add(['LiLuc · LISTADO DE TRABAJOS'],1,30);
+   add(['Operario: '+name],2,22);
+   add(['Periodo: '+closeDate(b.start)+' — '+closeDate(last)],2,20);
+   add(['Revisión '+row.revision+' · '+(replaced?'Reemplazado':reviewStatus(row.status))],2,20);
+   add(['Servicio','Fecha','Baremo','Concepto / trabajo','Cantidad','Unidad','Precio ud. (€)','Importe (€)'],1,25);
+   let count=0,lineTotal=0;
+   for(const p of row.parts||[]){for(const x of p.items||[]){
+    const qty=Number(x.qty100),price=Number(x.price_cents),amount=Number(x.line_cents);
+    if(![qty,price,amount].every(Number.isSafeInteger)||qty<=0||price<0||amount<0)throw Error('Valores del listado no válidos');
+    lineTotal+=amount;count++;
+    const description=String(x.concept||''),height=Math.min(180,Math.max(28,Math.ceil(description.length/68)*15+8));
+    add([p.service_number==null?'':String(p.service_number).padStart(6,'0'),fullDate(p.service_ended_at),String(x.code||''),description,qty/100,String(x.unit||''),price/100,amount/100],[0,0,0,3,4,0,5,5],height);
+   }}
+   const base=Number(row.base_cents),vat=Number(row.vat_cents);
+   if(!Number.isSafeInteger(base)||!Number.isSafeInteger(vat)||base<0||vat<0||lineTotal!==base)throw Error('El total no coincide con los trabajos guardados');
+   add(['','','','','','','Base trabajos',base/100],[0,0,0,0,0,0,2,6],25);
+   add(['','','','','','','IVA previsto '+row.vat_percent+' %',vat/100],[0,0,0,0,0,0,2,6],25);
+   add(['','','','','','','TOTAL PREVISTO',(base+vat)/100],[0,0,0,0,0,0,1,7],28);
+   add(['Listado para conformidad. No constituye factura ni acredita un pago.'],2,22);
+   const sheet=header+'<worksheet xmlns="'+main+'"><dimension ref="A1:H'+lines.length+'"/><sheetViews><sheetView workbookViewId="0"><pane ySplit="5" topLeftCell="A6" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="19"/><cols>'+[15,16,15,68,13,14,20,20].map((w,i)=>'<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w+'" customWidth="1"/>').join('')+'</cols><sheetData>'+lines.join('')+'</sheetData>'+(count?'<autoFilter ref="A5:H'+(5+count)+'"/>':'')+'<mergeCells count="5">'+[1,2,3,4,lines.length].map(n=>'<mergeCell ref="A'+n+':H'+n+'"/>').join('')+'</mergeCells><pageMargins left="0.25" right="0.25" top="0.4" bottom="0.4" header="0.2" footer="0.2"/><pageSetup orientation="landscape" paperSize="9" fitToWidth="1"/></worksheet>';
+   const styles=header+'<styleSheet xmlns="'+main+'"><numFmts count="1"><numFmt numFmtId="164" formatCode="#,##0.00 &quot;€&quot;"/></numFmts><fonts count="3"><font><sz val="11"/><name val="Calibri"/><color rgb="FF242E38"/></font><font><b/><sz val="11"/><name val="Calibri"/><color rgb="FFFFFFFF"/></font><font><b/><sz val="11"/><name val="Calibri"/><color rgb="FF242E38"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF24364A"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="8"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment wrapText="1" vertical="center"/></xf><xf numFmtId="2" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="164" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1" applyNumberFormat="1"/><xf numFmtId="164" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+   const ct=header+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>';
+   const files={'[Content_Types].xml':ct,'_rels/.rels':header+'<Relationships xmlns="'+pkg+'"><Relationship Id="rId1" Type="'+rel+'/officeDocument" Target="xl/workbook.xml"/></Relationships>','xl/workbook.xml':header+'<workbook xmlns="'+main+'" xmlns:r="'+rel+'"><sheets><sheet name="Listado" sheetId="1" r:id="rId1"/></sheets></workbook>','xl/_rels/workbook.xml.rels':header+'<Relationships xmlns="'+pkg+'"><Relationship Id="rId1" Type="'+rel+'/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="'+rel+'/styles" Target="styles.xml"/></Relationships>','xl/worksheets/sheet1.xml':sheet,'xl/styles.xml':styles};
+   const u16=v=>[v&255,(v>>>8)&255],u32=v=>[v&255,(v>>>8)&255,(v>>>16)&255,(v>>>24)&255];
+   const crc=data=>{let x=0xffffffff;for(const byte of data){x^=byte;for(let i=0;i<8;i++)x=(x>>>1)^((x&1)?0xedb88320:0)}return (x^0xffffffff)>>>0};
+   const local=[],central=[];let offset=0,centralSize=0;
+   for(const [path,content] of Object.entries(files)){
+    const n=enc.encode(path),d=enc.encode(content),c=crc(d),h=Uint8Array.from([...u32(0x04034b50),...u16(20),...u16(0),...u16(0),...u16(0),...u16(33),...u32(c),...u32(d.length),...u32(d.length),...u16(n.length),...u16(0),...n]);
+    const cd=Uint8Array.from([...u32(0x02014b50),...u16(20),...u16(20),...u16(0),...u16(0),...u16(0),...u16(33),...u32(c),...u32(d.length),...u32(d.length),...u16(n.length),...u16(0),...u16(0),...u16(0),...u16(0),...u32(0),...u32(offset),...n]);
+    local.push(h,d);central.push(cd);offset+=h.length+d.length;centralSize+=cd.length;
+   }
+   const n=central.length,end=Uint8Array.from([...u32(0x06054b50),...u16(0),...u16(0),...u16(n),...u16(n),...u32(centralSize),...u32(offset),...u16(0)]);
+   return new Blob([...local,...central,end],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+  }
+  function reviewExcel(row,name,replaced){
+   const file=reviewWorkbook(row,name,replaced),url=URL.createObjectURL(file),a=make(document.body,'a');a.href=url;a.download='LiLuc-listado-'+row.period_start.slice(0,7)+'-'+String(name||'operario').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9]+/g,'-').slice(0,60)+'-r'+row.revision+'.xlsx';a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+  }
+ function reviewPdf(row,name,replaced=false){
   const b=monthlyBounds(row.period_start.slice(0,4),row.period_start.slice(5,7));
-  const report={start:b.start,end:b.end,period:new Intl.DateTimeFormat('es-ES',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(b.start+'T12:00:00Z')),scope:name,generated:date(row.sent_at),drafts:row.parts.map(p=>({...p,client_name:'Servicio '+(p.service_number==null?'—':String(p.service_number).padStart(6,'0'))})),draftTotal:Number(row.base_cents),parts:[],partsTotal:0,invoices:[],invoiceTotal:0,review:row};
-  const file=new Blob([monthlyPdf(report)],{type:'application/pdf'}),url=URL.createObjectURL(file),a=make(document.body,'a');a.href=url;a.download='LiLuc-listado-'+row.period_start.slice(0,7)+'-r'+row.revision+'.pdf';a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+  const report={start:b.start,end:b.end,period:new Intl.DateTimeFormat('es-ES',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(b.start+'T12:00:00Z')),scope:name,generated:date(row.sent_at),drafts:row.parts.map(p=>({...p,client_name:'Servicio '+(p.service_number==null?'—':String(p.service_number).padStart(6,'0'))})),draftTotal:Number(row.base_cents),parts:[],partsTotal:0,invoices:[],invoiceTotal:0,review:row,replaced};
+  const file=new Blob([monthlyPdf(report)],{type:'application/pdf'}),url=URL.createObjectURL(file),a=make(document.body,'a');a.href=url;a.download='LiLuc-listado-'+row.period_start.slice(0,7)+'-'+String(name||'operario').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9]+/g,'-').slice(0,60)+'-r'+row.revision+'.pdf';a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
  }
  async function renderReviews(fresh){
   let rows=await readSummaryRows(()=>{let q=lilucSupabase.from(reviewTable).select(reviewCols,{count:'exact'});if(admin){if(workerFilter.value)q=q.eq('worker_id',workerFilter.value);q=q.eq('period_start',monthlyBounds(yearSelect.value,monthSelect.value).start)}else q=q.eq('worker_id',uid);return q},'id',fresh);
   if(!fresh())return;rows.sort((a,b)=>b.period_start.localeCompare(a.period_start)||a.worker_id.localeCompare(b.worker_id)||b.revision-a.revision);
-  make(list,'h3',admin?'Borradores enviados':'Mis borradores de servicios');
+  make(list,'h3',admin?'Histórico de listados enviados':'Mis listados de servicios');
   make(list,'p',admin?'La conformidad se registra desde la cuenta del operario. Solo después se podrá registrar el abono de sus partes.':'Revisa el listado y confirma si estás de acuerdo con los trabajos e importes. La conformidad no acredita el pago.','sync-note');
-  if(!rows.length){make(list,'p','No hay borradores para mostrar.','sync-note');return}
+  if(!rows.length){make(list,'p','No hay listados enviados para mostrar.','sync-note');return}
   const seen=new Set();
   for(const r of rows){
    const key=r.worker_id+':'+r.period_start,replaced=seen.has(key);seen.add(key);
@@ -2162,7 +2212,7 @@ window.lilucPaymentsRender=async function(panel,valid,role,initial={}){
    const sum=make(a,'div',undefined,'review-totals');make(sum,'span','Base '+money(r.base_cents));make(sum,'span','IVA previsto '+r.vat_percent+' % · '+money(r.vat_cents));make(sum,'strong','Total previsto '+money(Number(r.base_cents)+Number(r.vat_cents)));
    if(r.response_note)make(a,'p','Observación: '+r.response_note,'sync-note');
    if(r.responded_at)make(a,'small','Respondido: '+date(r.responded_at),'sync-note');
-   const buttons=make(a,'div',undefined,'pay-list-actions');if(!replaced&&r.status!=='disputed')btn(buttons,'Descargar listado PDF').onclick=()=>{try{reviewPdf(r,name)}catch(e){tell('No se pudo generar PDF: '+e.message,'error')}};
+   const buttons=make(a,'div',undefined,'pay-list-actions');btn(buttons,'Excel (.xlsx)','sync-primary').onclick=()=>{if(!fresh()||busy)return;try{reviewExcel(r,name,replaced)}catch(e){tell('No se pudo generar Excel: '+e.message,'error')}};btn(buttons,'PDF').onclick=()=>{if(!fresh()||busy)return;try{reviewPdf(r,name,replaced)}catch(e){tell('No se pudo generar PDF: '+e.message,'error')}};
    if(!admin&&!replaced&&r.status==='sent'){const note=label(a,'Observación (necesaria si solicitas revisión)');note.maxLength=1000;const actions=make(a,'div',undefined,'pay-list-actions');
     const respond=async(status)=>{if(!fresh()||busy)return;if(status==='disputed'&&!note.value.trim())return tell('Indica qué debemos revisar.','error');if(!window.confirm(status==='confirmed'?'¿Confirmas este listado de trabajos e importes?':'¿Enviar observación a administración?'))return;
      toggleBusy(true);for(const b of actions.children)b.disabled=true;try{const result=await lilucSupabase.from(reviewTable).update({status,response_note:note.value.trim()||null}).eq('id',r.id).eq('status','sent').select('id').maybeSingle();if(result.error)throw result.error;if(!result.data)throw Error('El borrador ya ha cambiado. Actualiza');if(!fresh())return;toggleBusy(false);await load();tell(status==='confirmed'?'Conformidad registrada.':'Observación enviada.','success')}catch(e){if(fresh())tell('No se pudo registrar: '+e.message,'error')}finally{if(fresh()){toggleBusy(false);for(const b of actions.children)b.disabled=false}}};
@@ -2213,7 +2263,7 @@ window.lilucPaymentsRender=async function(panel,valid,role,initial={}){
   const tradeNames=[...new Set([...trades,...rows.map(x=>x.trade)])].sort((a,b)=>a.localeCompare(b,'es'));tradeNames.forEach(v=>opt(tradeSel,v));tradeSel.value=catalogFilters.trade;
   const stateSel=label(controls,'Estado','select');for(const [v,t] of [['all','Todos'],['active','Activos'],['inactive','Desactivados']])opt(stateSel,v,t);stateSel.value=catalogFilters.state;
   const mainActions=make(toolbar,'div',undefined,'pay-list-actions');const add=btn(mainActions,'＋ Nuevo baremo','sync-primary');
-  const historic=btn(mainActions,'Histórico abril 2026');const count=make(mainActions,'span','','sync-note');const results=make(list,'div',undefined,'catalog-results');
+  const count=make(mainActions,'span','','sync-note');const results=make(list,'div',undefined,'catalog-results');
   const pagination=make(list,'div',undefined,'pay-pager'),back=btn(pagination,'Anterior'),pageLabel=make(pagination,'span',''),forward=btn(pagination,'Siguiente');
   function closeEditor(){editor.hidden=true;editor.replaceChildren()}
   let editorEpoch=0;
@@ -2275,22 +2325,6 @@ window.lilucPaymentsRender=async function(panel,valid,role,initial={}){
    editor.scrollIntoView?.({block:'start',behavior:'smooth'});
   }
   add.onclick=()=>edit(null);
-  historic.onclick=async()=>{
-   if(!fresh()||busy)return;toggleBusy(true);
-   try{
-    const historyRows=await readSummaryRows(()=>lilucSupabase.from('liluc_historical_concepts_v659').select('id,trade,concept,occurrences,distinct_amounts,total_cents',{count:'exact'}).eq('source_month','2026-04-01'),'id',fresh);
-    if(!fresh())return;closeEditor();list.replaceChildren();const bar=make(list,'div',undefined,'catalog-toolbar');
-    make(bar,'h3','Listado histórico · Abril 2026');make(bar,'p','Importes por registro del Excel original; no son tarifas unitarias ni pagos aprobados. Esta referencia no genera liquidaciones.','sync-note');
-    btn(bar,'Volver al catálogo').onclick=()=>{if(!busy)load()};
-    const controls=make(bar,'div',undefined,'catalog-controls'),searchHistory=label(controls,'Buscar trabajo'),filterHistory=label(controls,'Gremio','select');opt(filterHistory,'','Todos');[...new Set(historyRows.map(r=>r.trade))].forEach(t=>opt(filterHistory,t));
-    const result=make(list,'div');
-    function renderHistory(){result.replaceChildren();const key=searchKey(searchHistory.value.trim()),rows=historyRows.filter(r=>(!key||searchKey(r.concept+' '+r.trade).includes(key))&&(!filterHistory.value||r.trade===filterHistory.value));
-     make(result,'p',rows.length+' conceptos · '+rows.reduce((s,r)=>s+r.occurrences,0)+' registros · '+money(closeSum(rows.map(r=>r.total_cents))),'pay-page-total');
-     const scroll=make(result,'div',undefined,'review-table-scroll'),t=make(scroll,'table',undefined,'review-table');const tr=make(make(t,'thead'),'tr');['Gremio / trabajo','Registros','Importes observados','Total histórico'].forEach(v=>make(tr,'th',v));const body=make(t,'tbody');
-     for(const r of rows){const row=make(body,'tr'),td=make(row,'td');make(td,'strong',r.trade);make(td,'div',r.concept);make(row,'td',String(r.occurrences));make(row,'td',(r.distinct_amounts||[]).map(money).join(' / '));make(row,'td',money(r.total_cents));}}
-    searchHistory.oninput=filterHistory.onchange=renderHistory;renderHistory();tell('');
-   }catch(e){tell('No se pudo consultar el histórico: '+e.message,'error')}finally{if(fresh())toggleBusy(false)}
-  };
   function paint(reset=false){
    if(!fresh())return;if(reset)catalogFilters.page=0;
    catalogFilters.text=search.value;catalogFilters.trade=tradeSel.value;catalogFilters.state=stateSel.value;
