@@ -53,7 +53,7 @@ window.lilucBindSwipe6513=(node,{key,dismiss})=>{
  node.addEventListener('click',e=>{if(performance.now()<suppressUntil){e.preventDefault();e.stopImmediatePropagation();}},true);
 };
 })();
-</script><script src="./modal64.js?v=645"></script><script src="./gps-client.js?v=external-63-clean"></script><meta name="theme-color" content="#171c22"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="LiLuc"><link rel="apple-touch-icon" href="./icon-192.png?v=logo-oficial2"><link rel="icon" href="./icon-512.png?v=logo-oficial2"><link rel="apple-touch-icon" href="./icon-512.png?v=logo-oficial2"><title>LiLuc · Pruebas · V65.14</title><style>*{box-sizing:border-box}body{font:16px system-ui;background:#f1f2f3;color:#222;margin:0}header{background:#242629;color:white;padding:22px}main{max-width:850px;margin:auto;padding:16px}section{background:white;border-radius:12px;padding:16px;margin-bottom:16px}input,select,button{font:inherit;padding:10px;border:1px solid #bbb;border-radius:7px;max-width:100%;margin:4px 0}input,select{width:100%}button{background:#292b2e;color:white;cursor:pointer}label{display:block;margin-top:8px}canvas{width:100%;height:130px;border:1px solid #aaa;touch-action:none;background:white}small{color:#666}.item{padding:10px 0;border-bottom:1px solid #ddd}.warn{color:#a34800}h2{font-size:19px}nav button{margin-right:5px}img{max-width:150px;border:1px solid #ddd}</style><header><button type="button" class="brand-home63" id="brandHome63" aria-label="Volver a Inicio" disabled><img class="brand" src="./icon-512.png?v=logo-oficial2" alt=""><span class="brand-copy63"><b>LiLuc STOCK</b><small>Reformas y Soluciones del hogar</small></span></button><span class="test">PRUEBAS · V65.14</span></header><main hidden><section id="home" class="office-dashboard" hidden>
+</script><script src="./modal64.js?v=645"></script><script src="./gps-client.js?v=external-63-clean"></script><meta name="theme-color" content="#171c22"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="LiLuc"><link rel="apple-touch-icon" href="./icon-192.png?v=logo-oficial2"><link rel="icon" href="./icon-512.png?v=logo-oficial2"><link rel="apple-touch-icon" href="./icon-512.png?v=logo-oficial2"><title>LiLuc · Pruebas · V65.15</title><style>*{box-sizing:border-box}body{font:16px system-ui;background:#f1f2f3;color:#222;margin:0}header{background:#242629;color:white;padding:22px}main{max-width:850px;margin:auto;padding:16px}section{background:white;border-radius:12px;padding:16px;margin-bottom:16px}input,select,button{font:inherit;padding:10px;border:1px solid #bbb;border-radius:7px;max-width:100%;margin:4px 0}input,select{width:100%}button{background:#292b2e;color:white;cursor:pointer}label{display:block;margin-top:8px}canvas{width:100%;height:130px;border:1px solid #aaa;touch-action:none;background:white}small{color:#666}.item{padding:10px 0;border-bottom:1px solid #ddd}.warn{color:#a34800}h2{font-size:19px}nav button{margin-right:5px}img{max-width:150px;border:1px solid #ddd}</style><header><button type="button" class="brand-home63" id="brandHome63" aria-label="Volver a Inicio" disabled><img class="brand" src="./icon-512.png?v=logo-oficial2" alt=""><span class="brand-copy63"><b>LiLuc STOCK</b><small>Reformas y Soluciones del hogar</small></span></button><span class="test">PRUEBAS · V65.15</span></header><main hidden><section id="home" class="office-dashboard" hidden>
   <div class="office-heading office-heading62">
     <div><h2>Inicio</h2><p id="officeDate" class="office-date"></p></div>
     <button type="button" class="office-create" data-office="new-service">＋ Nuevo servicio</button>
@@ -359,7 +359,7 @@ const lilucSupabase = window.supabase.createClient(
   const opt = (sel,value,label=value) => sel.add(new Option(label,value));
   const options = (sel,values) => values.forEach(v=>opt(sel,v));
   const key = () => roles.includes(window.proRole)&&window.proId ? `${window.proRole}:${window.proId}` : '';
-  let epoch=0, statsEpoch=0, owner='', statsPending=null, activeMode='', viewOwner='', autoRefresh=null;
+  let epoch=0, statsEpoch=0, owner='', statsPending=null, activeMode='', viewOwner='', autoRefresh=null, cancelRefresh=null;
   function stats(role, rows) {
     const value={status:'ready', total:rows.length, today:rows.filter(r=>r.scheduled_date===today()&&!closed(r.status)).length, open:rows.filter(r=>!closed(r.status)).length,urgent:rows.filter(r=>!closed(r.status)&&parseTask(r.tasks).urgent).length};
     if(role==='admin')value.closed=rows.filter(r=>closed(r.status)).length;
@@ -381,8 +381,8 @@ const lilucSupabase = window.supabase.createClient(
     } catch { if(key()===session&&req===statsEpoch)setStatsStatus('error'); }
     finally {if(req===statsEpoch)statsPending=null;}
   }
-  window.lilucSyncMetrics=metrics;
-  function close(){epoch++;activeMode='';viewOwner='';autoRefresh=null;document.body.classList.remove('sync-view');panel.hidden=true;panel.replaceChildren();}
+  window.lilucSyncMetrics=metrics;window.lilucSyncCancellation6515=()=>cancelRefresh?.();
+  function close(){epoch++;activeMode='';viewOwner='';autoRefresh=null;cancelRefresh=null;document.body.classList.remove('sync-view');panel.hidden=true;panel.replaceChildren();}
   window.lilucSyncClose=close;
   const setActiveNav = (role,mode) => {const nav=g(role==='admin'?'proNav':'workerNav');const selected=role==='worker'?(['completed','payments','invoices'].includes(mode)?'Realizados':mode==='newRequest'||mode==='requests'?'Más':'Servicios'):(mode==='newRequest'?'Inicio':(['requests','payments','invoices'].includes(mode))?'Más':'Agenda');for(const b of nav.querySelectorAll('button')){const active=b.getAttribute('aria-label')===selected||(!['newRequest','requests','payments','invoices'].includes(mode)&&b.dataset.go==='services');b.classList.toggle('active',active);b.setAttribute('aria-current',active?'page':'false');}};
   function hideOther(role){for(const id of ['workerDash','control31','services','more','chat31','ops35','navMore37','agendaSwitch37','schedule36'])g(id).hidden=true;document.querySelector('main').hidden=true;setActiveNav(role,activeMode);}
@@ -403,7 +403,7 @@ const lilucSupabase = window.supabase.createClient(
     if(mode==='invoices'){if(typeof window.lilucInvoiceRender60==='function')await window.lilucInvoiceRender60(panel,valid,role,initial);else el(panel,'p','Módulo de facturas no disponible. Actualiza la aplicación.','sync-note');if(valid())window.scrollTo(0,0);return;}
     if(mode==='payments'){if(typeof window.lilucPaymentsRender==='function')await window.lilucPaymentsRender(panel,valid,role,initial);else el(panel,'p','Módulo de liquidaciones no disponible. Actualiza la aplicación.','sync-note');if(valid())window.scrollTo(0,0);return;}
     const searchTerm=mode==='lookup'?String(initial.query||'').trim().slice(0,100):'';
-    let rows=[],openLogIds=new Set(),workerNames=new Map(),assigning=false,workersLoading=false,loading=false,filterDate=role==='admin'&&initial.today?today():'',filterStatus=role==='admin'?(initial.closedOnly?'closed':initial.activeOnly?'open':''):'',filterPriority=role==='admin'&&initial.urgent?'urgent':'',expandedId=null,historyOpenId=null,evidenceOpenId=null,eventsReady=false;const cardToggles=new Map();
+    let rows=[],openLogIds=new Set(),workerNames=new Map(),assigning=false,workersLoading=false,loading=false,filterDate=role==='admin'&&initial.today?today():'',filterStatus=role==='admin'?(initial.closedOnly?'closed':initial.activeOnly?'open':''):'',filterPriority=role==='admin'&&initial.urgent?'urgent':'',expandedId=null,historyOpenId=null,evidenceOpenId=null,eventsReady=false;const cardToggles=new Map(),cancelPainters=new Map();
     let agendaWorker=adminAgenda?String(initial.workerId||''):'', agendaWorkerFilter=null;
     // Solicitudes and quotations, deliberately separate from closing a work report.
     const requestTrades=['Fontanería','Albañilería','Escayola / pladur','Electricidad','Cristalería','Cerrajería','Parquet','Pintura','Carpintería','Otros servicios'];
@@ -542,7 +542,7 @@ const lilucSupabase = window.supabase.createClient(
     }
     if(mode==='requests'){
       if(role==='worker'){const newReq=button(panel,'Nueva asistencia','sync-primary liluc-quick-history');newReq.onclick=()=>open('newRequest');}else el(panel,'p','Revisa las solicitudes, importes y presupuestos de los operarios.','sync-note');
-      const requestId=role==='admin'&&typeof initial.requestId==='string'?initial.requestId:null;if(requestId){const all=button(panel,'Ver todas las solicitudes','sync-secondary');all.onclick=()=>open('requests');}const cancellationId=typeof initial.cancellationRequestId==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(initial.cancellationRequestId)?initial.cancellationRequestId:null;if(cancellationId){const all=button(panel,'Ver todas las solicitudes','sync-secondary');all.onclick=()=>open('requests');await window.lilucCancelRequestsRender6512?.(panel,valid,role,cancellationId);return;}if(!requestId)await window.lilucCancelRequestsRender6512?.(panel,valid,role);const reload=requestList(panel,null,requestId);await reload();return;
+      const requestId=role==='admin'&&typeof initial.requestId==='string'?initial.requestId:null;if(requestId){const all=button(panel,'Ver todas las solicitudes','sync-secondary');all.onclick=()=>open('requests');}const cancellationId=typeof initial.cancellationRequestId==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(initial.cancellationRequestId)?initial.cancellationRequestId:null;if(cancellationId){const all=button(panel,'Ver todas las solicitudes','sync-secondary');all.onclick=()=>open('requests');const reload=await window.lilucCancelRequestsRender6512?.(panel,valid,role,cancellationId);if(valid()&&role==='worker'&&reload)cancelRefresh=()=>reload(true);return;}if(!requestId){const reload=await window.lilucCancelRequestsRender6512?.(panel,valid,role);if(valid()&&role==='worker'&&reload)cancelRefresh=()=>reload(true);}const reload=requestList(panel,null,requestId);await reload();return;
     }
     if(role==='admin'){const hub=button(head,'Solicitudes','sync-secondary');hub.onclick=()=>open('requests');}else if(mode==='completed'){const payments=button(panel,'Mi actividad y pagos','sync-secondary sync-worker-payments');payments.onclick=()=>open('payments');const invoices=button(panel,'Mis facturas','sync-secondary sync-worker-payments');invoices.onclick=()=>open('invoices');}
 
@@ -585,7 +585,13 @@ const lilucSupabase = window.supabase.createClient(
 
     let showUpcoming=!!initial.focusJobId;if(role==='worker'&&mode==='agenda'){const upcoming=button(head,showUpcoming?'Solo hoy':'Próximas citas','sync-secondary sync-upcoming64');upcoming.onclick=()=>{showUpcoming=!showUpcoming;upcoming.textContent=showUpcoming?'Solo hoy':'Próximas citas';render();};}
     dateFilter.onchange=()=>{filterDate=dateFilter.value;render();};statusFilter.onchange=()=>{filterStatus=statusFilter.value;render();};priorityFilter.onchange=()=>{filterPriority=priorityFilter.value;render();};
-    function render(){if(!valid())return;list.replaceChildren();cardToggles.clear();const visible=rows.filter(j=>(role!=='worker'||mode==='lookup'||(mode==='completed'?closed(j.status):!closed(j.status)&&(showUpcoming||j.scheduled_date===today()||['Pendiente de contactar','Cliente no localizado','Pendiente de reconfirmar'].includes(j.status))))&&(!filterDate||j.scheduled_date===filterDate)&&(!filterStatus||(filterStatus==='open'?!closed(j.status):filterStatus==='closed'?closed(j.status):j.status===filterStatus))&&(!filterPriority||(filterPriority==='urgent')===parseTask(j.tasks).urgent));const urgent=visible.filter(j=>parseTask(j.tasks).urgent&&!closed(j.status)).length;
+    function render(preserveId=null){if(!valid())return;
+      // Preserve the expanded unrelated card (including form inputs) during cancellation-only updates.
+      const saved=preserveId?[...list.querySelectorAll('.sync-card')].find(c=>c.dataset.job===preserveId):null;
+      const savedToggle=cardToggles.get(preserveId),savedPainter=cancelPainters.get(preserveId);
+      list.replaceChildren();cardToggles.clear();cancelPainters.clear();
+      function drawCard(j,parent=list){if(saved&&j.id===preserveId){parent.append(saved);if(savedToggle)cardToggles.set(j.id,savedToggle);if(savedPainter)cancelPainters.set(j.id,savedPainter);return;}makeCard(j,parent);}
+      const visible=rows.filter(j=>(role!=='worker'||mode==='lookup'||(mode==='completed'?closed(j.status):!closed(j.status)&&(showUpcoming||j.scheduled_date===today()||['Pendiente de contactar','Cliente no localizado','Pendiente de reconfirmar'].includes(j.status))))&&(!filterDate||j.scheduled_date===filterDate)&&(!filterStatus||(filterStatus==='open'?!closed(j.status):filterStatus==='closed'?closed(j.status):j.status===filterStatus))&&(!filterPriority||(filterPriority==='urgent')===parseTask(j.tasks).urgent));const urgent=visible.filter(j=>parseTask(j.tasks).urgent&&!closed(j.status)).length;
       if(adminAgenda){
         const selected=agendaWorker;
         agendaWorkerFilter.replaceChildren(new Option('Todos los operarios',''));
@@ -601,12 +607,18 @@ const lilucSupabase = window.supabase.createClient(
           const line=el(group,'div',undefined,'agenda-admin-group-head');
           el(line,'h3',title);el(line,'span',String(items.length),'agenda-admin-count');
           if(!items.length)el(group,'p',title==='Por hacer'?'Sin servicios por hacer.':title==='Anulados'?'Sin servicios anulados.':'Sin servicios realizados.','sync-empty');
-          for(const j of items)makeCard(j,group);
+          for(const j of items)drawCard(j,group);
         }
         window.lilucPushAdminCards49?.();return;
       }
       if(workerLive){const current=visible.filter(j=>j.scheduled_date===today());const active=current.some(j=>['Operario en domicilio','En curso'].includes(j.status)||openLogIds.has(j.id));workerLive.dataset.state=active?'active':'idle';workerLive.textContent=active?'En servicio':current.length?current.length+(current.length===1?' cita hoy':' citas hoy'):'Sin citas hoy';}
-      listTitle.textContent=(mode==='parts'?'Servicios y partes':'Servicios')+' · '+visible.length+(urgent?' · 🚨 '+urgent:'');if(!visible.length){el(list,'p',mode==='lookup'?'No hay servicios accesibles que coincidan con esta búsqueda.':role==='worker'?(mode==='completed'?'Todavía no hay servicios realizados.':'No tienes servicios pendientes para hoy.'):(rows.length?'No hay servicios con estos filtros.':'No hay servicios asignados.'),'sync-empty');return;}let day='';for(const j of visible){if(day!==j.scheduled_date){day=j.scheduled_date;el(list,'h4',dateLabel(day),'sync-day');}makeCard(j);}if(role==='admin')window.lilucPushAdminCards49?.();}
+      listTitle.textContent=(mode==='parts'?'Servicios y partes':'Servicios')+' · '+visible.length+(urgent?' · 🚨 '+urgent:'');if(!visible.length){el(list,'p',mode==='lookup'?'No hay servicios accesibles que coincidan con esta búsqueda.':role==='worker'?(mode==='completed'?'Todavía no hay servicios realizados.':'No tienes servicios pendientes para hoy.'):(rows.length?'No hay servicios con estos filtros.':'No hay servicios asignados.'),'sync-empty');return;}function drawDays(items,parent=list){let day='';for(const j of items){if(day!==j.scheduled_date){day=j.scheduled_date;el(parent,'h4',dateLabel(day),'sync-day');}drawCard(j,parent);}}
+      if(role==='worker'&&mode==='completed'){
+        for(const [title,items] of [['Realizados',visible.filter(j=>j.status!=='Anulado')],['Anulados',visible.filter(j=>j.status==='Anulado')]]){
+          const group=el(list,'section',undefined,'agenda-admin-group');const line=el(group,'div',undefined,'agenda-admin-group-head');el(line,'h3',title);el(line,'span',String(items.length),'agenda-admin-count');
+          if(items.length)drawDays(items,group);else el(group,'p',title==='Anulados'?'Sin servicios anulados.':'Sin servicios realizados.','sync-empty');
+        }
+      }else drawDays(visible);if(role==='admin')window.lilucPushAdminCards49?.();}
     async function load(automatic=false){if(!valid()||loading||(automatic&&expandedId))return;loading=true;const oldRows=JSON.stringify(rows),oldEvents=eventsReady,oldLogs=JSON.stringify([...openLogIds].sort());const emptyBefore=!rows.length;
       setBusy(refresh,true,clean?'↻':'Actualizar servicios',clean?'↻':'Actualizando servicios…');if(!clean)tell(msg,'loading','Consultando servicios en Supabase…');
       try{let q=lilucSupabase.from('liluc_service_directory_v60').select('id,client_name,phone,address,tasks,scheduled_date,scheduled_time,status,assigned_worker_id,service_number,cancelled_at,cancellation_reason').order('scheduled_date').order('scheduled_time');if(role==='worker')q=q.eq('assigned_worker_id',uid);if(mode==='lookup'){if(!searchTerm)throw Error('Introduce un número de servicio o cliente.');const match=searchTerm.match(/^(?:LL[-\s]*)?(\d{1,15})$/i);if(match){q=q.eq('service_number',BigInt(match[1]).toString());}else{if(searchTerm.length<2)throw Error('Escribe al menos dos caracteres.');q=q.ilike('client_name','%'+searchTerm.replace(/[\\%_]/g,'\\$&')+'%').limit(100);}}let incoming=[];
@@ -631,13 +643,56 @@ const lilucSupabase = window.supabase.createClient(
         }
         if(!valid())return;
         if(automatic&&expandedId){eventsReady=oldEvents;return false;} // A card opened during polling: don't replace its draft.
-        try{const pending=new Map();for(let i=0;i<incoming.length;i+=100){const out=await lilucSupabase.from('liluc_cancellation_requests_v6512').select('id,job_id,reason,comment,status,created_at').eq('status','Pendiente de revisión').in('job_id',incoming.slice(i,i+100).map(j=>j.id));if(out.error)throw out.error;for(const r of out.data||[])pending.set(r.job_id,r);}if(!valid())return;for(const j of incoming)j.cancelRequest6512=pending.get(j.id)||null;}catch{if(!valid())return;for(const j of incoming)j.cancelRequest6512=rows.find(x=>x.id===j.id)?.cancelRequest6512||null;}
-        rows=incoming;if(mode!=='lookup'){statsEpoch++;statsPending=null;stats(role,rows);}if(!automatic||emptyBefore||oldRows!==JSON.stringify(rows)||oldEvents!==eventsReady||oldLogs!==JSON.stringify([...openLogIds].sort()))render();
+        try{const pending=new Map();for(let i=0;i<incoming.length;i+=100){const out=await lilucSupabase.from('liluc_cancellation_requests_v6512').select('id,job_id,reason,comment,status,created_at').eq('status','Pendiente de revisión').in('job_id',incoming.slice(i,i+100).map(j=>j.id));if(out.error)throw out.error;for(const r of out.data||[])pending.set(r.job_id,r);}if(!valid())return;for(const j of incoming)j.cancelRequest6512=j.status==='Anulado'?null:pending.get(j.id)||null;}catch{if(!valid())return;for(const j of incoming)j.cancelRequest6512=j.status==='Anulado'?null:rows.find(x=>x.id===j.id)?.cancelRequest6512||null;}
+        if(automatic&&expandedId){eventsReady=oldEvents;return false;}
+         rows=incoming;if(expandedId&&rows.some(j=>j.id===expandedId&&j.status==='Anulado')&&mode==='agenda')expandedId=null;if(mode!=='lookup'){statsEpoch++;statsPending=null;stats(role,rows);}if(!automatic||emptyBefore||oldRows!==JSON.stringify(rows)||oldEvents!==eventsReady||oldLogs!==JSON.stringify([...openLogIds].sort()))render();
         if(clean){if(msg.dataset.state==='error')msg.textContent='';refresh.dataset.updated='true';setTimeout(()=>{refresh.dataset.updated='false'},1200);}else tell(msg,'success',`✓ ${rows.length===1?'1 servicio actualizado':rows.length+' servicios actualizados'}.`);last.textContent='Última actualización: '+new Date().toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',second:'2-digit',timeZone:'Europe/Madrid'});return true;}
       catch(e){if(valid()){tell(msg,'error','No se pudieron actualizar los servicios: '+e.message+(rows.length?' · Mostrando los datos de la última consulta.':''));if(!rows.length&&!expandedId)list.replaceChildren();}}
       finally{if(valid()){loading=false;setBusy(refresh,false,clean?'↻':'Actualizar servicios','');}}}
     refresh.onclick=()=>load(false);
-    if(clean||adminAgenda)autoRefresh=()=>{if(valid()&&!panel.hidden&&!document.hidden&&!expandedId)return load(true);};
+    let cancelLoading=false;
+    // Poll authoritative server state even with a service expanded. Do not refresh
+    // unrelated work forms, and never trust notification text as a status update.
+    async function refreshCancellations(){
+      if(role!=='worker'||!valid()||panel.hidden||document.hidden||loading||cancelLoading||!rows.length)return;
+      const startRows=rows,ids=startRows.filter(j=>j.status!=='Anulado').map(j=>j.id);if(!ids.length)return;
+      cancelLoading=true;
+      try{
+        const pending=new Map(),server=new Map();
+        for(let i=0;i<ids.length;i+=100){
+          const batch=ids.slice(i,i+100);
+          const p=await lilucSupabase.from('liluc_cancellation_requests_v6512').select('id,job_id,reason,comment,status,created_at').eq('worker_id',uid).eq('status','Pendiente de revisión').in('job_id',batch);
+          if(p.error)throw p.error;if(!valid()||loading||rows!==startRows)return;
+          for(const row of p.data||[])pending.set(row.job_id,row);
+          const q=await lilucSupabase.from('liluc_service_directory_v60').select('id,status,cancelled_at,cancellation_reason').eq('assigned_worker_id',uid).in('id',batch);
+          if(q.error)throw q.error;if(!valid()||loading||rows!==startRows)return;
+          for(const row of q.data||[])server.set(row.id,row);
+        }
+        let changed=false,approved=false,closedOpen=false;
+        for(const job of startRows){
+          const current=server.get(job.id);if(!current)continue;
+          if(current.status==='Anulado'&&job.status!=='Anulado'){
+            Object.assign(job,current,{cancelRequest6512:null});openLogIds.delete(job.id);changed=approved=true;
+            if(expandedId===job.id){expandedId=null;closedOpen=true;if(historyOpenId===job.id)historyOpenId=null;if(evidenceOpenId===job.id)evidenceOpenId=null;}
+          }else if(job.status!=='Anulado'){
+            const next=pending.get(job.id)||null;
+            if((job.cancelRequest6512?.id||null)!==(next?.id||null)){
+              job.cancelRequest6512=next;changed=true;
+              if(expandedId===job.id)cancelPainters.get(job.id)?.();
+            }
+          }
+        }
+        if(!changed)return;
+        if(mode!=='lookup'){statsEpoch++;statsPending=null;stats(role,rows);}
+        render(expandedId);
+        if(approved)tell(msg,'success',closedOpen?'Servicio anulado por Centro de Control. Consulta el historial en Realizados → Anulados.':'Servicios actualizados. Las anulaciones están en Realizados → Anulados.');
+      }catch(e){if(valid())console.warn('LiLuc: estado de anulación no actualizado',e?.message||e);}
+      finally{cancelLoading=false;}
+    }
+    if(role==='worker'){
+      cancelRefresh=refreshCancellations;
+      autoRefresh=()=>{if(valid()&&!panel.hidden&&!document.hidden)return expandedId?refreshCancellations():load(true);};
+    }else if(adminAgenda)autoRefresh=()=>{if(valid()&&!panel.hidden&&!document.hidden&&!expandedId)return load(true);};
     function makeCard(j,parent=list){
       const info=parseTask(j.tasks);
       const card=el(parent,'article',undefined,'sync-card');card.dataset.urgent=String(info.urgent);card.dataset.job=j.id;
@@ -651,7 +706,9 @@ const lilucSupabase = window.supabase.createClient(
       if(adminAgenda&&!agendaWorker)el(titleArea,'small',workerNames.get(j.assigned_worker_id)||'Operario no disponible','agenda-admin-worker');
       const status=el(bottom,'span','','sync-badge');
       function paintCardStatus(open){const working=!closed(j.status)&&(open||j.status==='En curso'),label=working?'Trabajando':compactStatus(j.status);status.textContent=label;status.title=label;status.setAttribute('aria-label',label);status.dataset.tone=j.status==='Anulado'?'cancelled':working?'active':closed(j.status)||j.status==='Operario en domicilio'?'success':['Cita confirmada','Cita modificada'].includes(j.status)?'info':'warning';return label}
-      paintCardStatus(openLogIds.has(j.id));if(j.cancelRequest6512)el(titleArea,'small','Anulación pendiente de oficina','liluc-cancel-pending6512');
+      paintCardStatus(openLogIds.has(j.id));let cancelBadge=null;
+      function paintCancelBadge(){if(j.cancelRequest6512&&j.status!=='Anulado'){if(!cancelBadge)cancelBadge=el(titleArea,'small','Anulación pendiente de oficina','liluc-cancel-pending6512');}else{cancelBadge?.remove();cancelBadge=null;}}
+      paintCancelBadge();
       if(role==='admin'&&!closed(j.status)){const p=el(titleArea,'small','Consultando estado push…','sync-push49-state');p.dataset.push49Job=j.id;p.dataset.worker=j.assigned_worker_id||'';}
       const end=el(summary,'span',undefined,'sync-compact-end');
       const refRow=el(end,'span',undefined,'sync-ref-row61');
@@ -666,7 +723,7 @@ const lilucSupabase = window.supabase.createClient(
       cardToggles.set(j.id,toggle);toggle(expandedId===j.id);
       function ensureCardOpen(){if(!valid())return false;expandedId=j.id;for(const [id,set] of cardToggles)set(id===expandedId);return true;}
       summary.onclick=()=>{if(!valid())return;const was=expandedId===j.id;expandedId=was?null:j.id;for(const [id,set] of cardToggles)set(id===expandedId);};
-      const facts=el(detail,'dl',undefined,'sync-facts');const item=(name,value)=>{el(facts,'dt',name);el(facts,'dd',value);};item('N.º de servicio',window.lilucServiceNumber60?.(j.service_number)||'Número no disponible');item('Dirección',j.address||'No indicada');item('Contacto',j.phone||'No indicado');if(role==='admin'){item('Operario',workerNames.get(j.assigned_worker_id)||'Operario no disponible');item('Fecha',dateLabel(j.scheduled_date));item('Horario',timeLabel(j.scheduled_time));item('Gremio',info.trade);item('Prioridad',info.urgent?'🚨 Urgente':'Normal');}item('Trabajo',info.description||'No indicado');if(j.status==='Anulado'){item('Motivo de anulación',j.cancellation_reason||'No indicado');item('Fecha de anulación',j.cancelled_at?new Date(j.cancelled_at).toLocaleString('es-ES',{timeZone:'Europe/Madrid'}):'—');}else{const cancellation=el(detail,'div',undefined,'sync-cancel-placement');if(role==='admin'){if(j.cancelRequest6512){const manage=button(cancellation,'Gestionar solicitud de anulación','sync-cancel-btn');manage.onclick=()=>open('requests');}else window.lilucCancelService6511?.(cancellation,{jobId:j.id,expected:[j.status],valid,onSuccess:async()=>{await load(false);await window.lilucSyncMetrics?.();}});}else if(role==='worker'){window.lilucWorkerCancel6512?.(cancellation,{job:j,valid,onSaved:()=>load(false),openRequests:()=>open('requests')});}}
+      const facts=el(detail,'dl',undefined,'sync-facts');const item=(name,value)=>{el(facts,'dt',name);el(facts,'dd',value);};item('N.º de servicio',window.lilucServiceNumber60?.(j.service_number)||'Número no disponible');item('Dirección',j.address||'No indicada');item('Contacto',j.phone||'No indicado');if(role==='admin'){item('Operario',workerNames.get(j.assigned_worker_id)||'Operario no disponible');item('Fecha',dateLabel(j.scheduled_date));item('Horario',timeLabel(j.scheduled_time));item('Gremio',info.trade);item('Prioridad',info.urgent?'🚨 Urgente':'Normal');}item('Trabajo',info.description||'No indicado');if(j.status==='Anulado'){item('Motivo de anulación',j.cancellation_reason||'No indicado');item('Fecha de anulación',j.cancelled_at?new Date(j.cancelled_at).toLocaleString('es-ES',{timeZone:'Europe/Madrid'}):'—');}else{const cancellation=el(detail,'div',undefined,'sync-cancel-placement');if(role==='admin'){if(j.cancelRequest6512){const manage=button(cancellation,'Gestionar solicitud de anulación','sync-cancel-btn');manage.onclick=()=>open('requests');}else window.lilucCancelService6511?.(cancellation,{jobId:j.id,expected:[j.status],valid,onSuccess:async()=>{await load(false);await window.lilucSyncMetrics?.();}});}else if(role==='worker'){const paintButton=window.lilucWorkerCancel6512?.(cancellation,{job:j,valid:()=>valid()&&cancellation.isConnected,onSaved:()=>load(false),openRequests:()=>open('requests')});cancelPainters.set(j.id,()=>{paintCancelBadge();paintButton?.();});}}
       if(window.lilucAssignment63?.card({role,j,card,detail,titleArea,valid,reload:()=>load(false),workers:workerNames,closed:closed(j.status)}))return;
       if(role==='admin'&&j.status!=='Anulado'){
         const priorityForm=el(detail,'form',undefined,'sync-priority-edit');const editFields=el(priorityForm,'div',undefined,'sync-fields');const editTrade=field(editFields,'edit_trade','Gremio','select');options(editTrade,Object.keys(trades));editTrade.value=info.trade;const editPriority=field(editFields,'edit_priority','Prioridad','select');opt(editPriority,'normal','Normal');opt(editPriority,'urgent','🚨 Urgente');editPriority.value=info.urgent?'urgent':'normal';const editSave=button(priorityForm,'Guardar gremio y prioridad','sync-secondary');editSave.type='submit';const editMessage=feedback(priorityForm);
@@ -3077,7 +3134,7 @@ body.control63 #home .geo-sidebar{min-width:0}
  let workerDialog=null;
  window.lilucWorkerCancel6512=function(parent,{job,valid,onSaved,openRequests}){
   if(window.proRole!=='worker'||!window.proId||!job?.id)return;
-  const owner=roleKey(),eligible=()=>valid()&&roleKey()===owner&&window.proRole==='worker';
+  const owner=roleKey(),eligible=()=>valid()&&roleKey()===owner&&window.proRole==='worker'&&job.status!=='Anulado';
   const trigger=btn(parent,job.cancelRequest6512?'Solicitud de anulación pendiente':'Anular servicio','sync-cancel-btn');
   trigger.onclick=async()=>{
    if(!eligible()||workerDialog||trigger.disabled)return;
@@ -3110,6 +3167,7 @@ body.control63 #home .geo-sidebar{min-width:0}
    }catch(e){if(eligible()){const p=make(parent,'p','No se pudo consultar la anulación: '+e.message,'sync-feedback');p.dataset.state='error'}}
    finally{if(trigger.isConnected)trigger.disabled=false}
   };
+  return ()=>{if(eligible())trigger.textContent=job.cancelRequest6512?'Solicitud de anulación pendiente':'Anular servicio';};
  };
 
  window.lilucCancelRequestsRender6512=async function(parent,valid,role,cancellationId=null){
@@ -3118,11 +3176,11 @@ body.control63 #home .geo-sidebar{min-width:0}
   const top=make(box,'div',undefined,'cancel6512-head');make(top,'h3',admin?'Solicitudes de anulación':'Mis solicitudes de anulación');
   const count=make(top,'small','');const filter=make(box,'select');filter.setAttribute('aria-label','Estado de las solicitudes de anulación');for(const [v,t] of [[pending,'Pendientes de revisión'],['Aprobada','Aprobadas'],['Rechazada','Rechazadas'],['all','Todas']])filter.add(new Option(t,v));filter.value=cancellationId?'all':admin?pending:'all';filter.hidden=!!cancellationId;
   const actions=make(box,'div',undefined,'cancel6512-head'),reload=btn(actions,'Actualizar'),prev=btn(actions,'Anterior'),next=btn(actions,'Siguiente');prev.hidden=next.hidden=true;
-  const msg=make(box,'p','','sync-feedback');msg.setAttribute('role','status');const list=make(box,'div');list.style.display='grid';list.style.gap='9px';let busy=false,page=0;
-  async function load(){
-   if(!eligible()||busy)return;busy=true;reload.disabled=filter.disabled=prev.disabled=next.disabled=true;msg.textContent='Consultando solicitudes…';
+  const msg=make(box,'p','','sync-feedback');msg.setAttribute('role','status');const list=make(box,'div');list.style.display='grid';list.style.gap='9px';let busy=false,page=0,lastResult='';
+  async function load(quiet=false){quiet=quiet===true;
+   if(!eligible()||busy)return;busy=true;reload.disabled=filter.disabled=prev.disabled=next.disabled=true;if(!quiet)msg.textContent='Consultando solicitudes…';
    try{let q=lilucSupabase.from(table).select('id,job_id,worker_id,worker_name,service_number,reason,comment,status,created_at,reviewed_at,decision_notes',{count:'exact'}).order('created_at',{ascending:false}).order('id').range(page*50,page*50+49);if(!admin)q=q.eq('worker_id',window.proId);if(cancellationId)q=q.eq('id',cancellationId);else if(filter.value!=='all')q=q.eq('status',filter.value);
-    const r=await q;if(r.error)throw r.error;if(!eligible())return;const rows=r.data||[];list.replaceChildren();count.textContent=String(r.count??rows.length)+' solicitudes';prev.hidden=page===0;next.hidden=(page+1)*50>=(r.count??rows.length);msg.textContent='';
+    const r=await q;if(r.error)throw r.error;if(!eligible())return;const rows=r.data||[];const snapshot=JSON.stringify([r.count,rows]);if(quiet&&snapshot===lastResult)return;lastResult=snapshot;list.replaceChildren();count.textContent=String(r.count??rows.length)+' solicitudes';prev.hidden=page===0;next.hidden=(page+1)*50>=(r.count??rows.length);msg.textContent='';
     if(!rows.length)make(list,'p',cancellationId?'Solicitud no disponible para esta cuenta.':'No hay solicitudes con este estado.','sync-note');
     for(const row of rows){
      const card=make(list,'article',undefined,'cancel6512-card'),head=make(card,'div',undefined,'cancel6512-head'),left=make(head,'div');make(left,'strong',service(row.service_number));make(left,'small',(admin?row.worker_name+' · ':'')+date(row.created_at));
@@ -3143,7 +3201,7 @@ body.control63 #home .geo-sidebar{min-width:0}
    }catch(e){if(eligible()){msg.textContent='No se pudieron consultar las anulaciones: '+e.message;msg.dataset.state='error'}}
    finally{busy=false;reload.disabled=filter.disabled=prev.disabled=next.disabled=false}
   }
-  reload.onclick=()=>load();filter.onchange=()=>{page=0;load()};prev.onclick=()=>{if(page>0&&!busy){page--;load()}};next.onclick=()=>{if(!busy){page++;load()}};await load();
+  reload.onclick=()=>load();filter.onchange=()=>{page=0;load()};prev.onclick=()=>{if(page>0&&!busy){page--;load()}};next.onclick=()=>{if(!busy){page++;load()}};await load();return load;
  };
 
  // Live in-app Centre of Control notification, without exposing customer information.
@@ -3207,6 +3265,7 @@ body.control63 #home .geo-sidebar{min-width:0}
    if(!workerSeen)workerSeen=new Set();
    for(const x of rows)workerSeen.add(x.id);saveSeen();
    if(fresh.length)notifyWorker(fresh[0],fresh.length-1);
+    window.lilucSyncCancellation6515?.();
   }catch{}finally{workerBusy=false}
  }
  if('serviceWorker'in navigator)navigator.serviceWorker.addEventListener('message',e=>{
