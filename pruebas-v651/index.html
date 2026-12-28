@@ -53,7 +53,7 @@ window.lilucBindSwipe6513=(node,{key,dismiss})=>{
  node.addEventListener('click',e=>{if(performance.now()<suppressUntil){e.preventDefault();e.stopImmediatePropagation();}},true);
 };
 })();
-</script><script src="./modal64.js?v=645"></script><script src="./gps-client.js?v=external-63-clean"></script><meta name="theme-color" content="#171c22"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="LiLuc"><link rel="apple-touch-icon" href="./icon-192.png?v=logo-oficial2"><link rel="icon" href="./icon-512.png?v=logo-oficial2"><link rel="apple-touch-icon" href="./icon-512.png?v=logo-oficial2"><title>LiLuc · Pruebas · V65.19</title><style>*{box-sizing:border-box}body{font:16px system-ui;background:#f1f2f3;color:#222;margin:0}header{background:#242629;color:white;padding:22px}main{max-width:850px;margin:auto;padding:16px}section{background:white;border-radius:12px;padding:16px;margin-bottom:16px}input,select,button{font:inherit;padding:10px;border:1px solid #bbb;border-radius:7px;max-width:100%;margin:4px 0}input,select{width:100%}button{background:#292b2e;color:white;cursor:pointer}label{display:block;margin-top:8px}canvas{width:100%;height:130px;border:1px solid #aaa;touch-action:none;background:white}small{color:#666}.item{padding:10px 0;border-bottom:1px solid #ddd}.warn{color:#a34800}h2{font-size:19px}nav button{margin-right:5px}img{max-width:150px;border:1px solid #ddd}</style><header><button type="button" class="brand-home63" id="brandHome63" aria-label="Volver a Inicio" disabled><img class="brand" src="./icon-512.png?v=logo-oficial2" alt=""><span class="brand-copy63"><b>LiLuc STOCK</b><small>Reformas y Soluciones del hogar</small></span></button><span class="test">PRUEBAS · V65.19</span></header><main hidden><section id="home" class="office-dashboard" hidden>
+</script><script src="./modal64.js?v=645"></script><script src="./gps-client.js?v=external-63-clean"></script><meta name="theme-color" content="#171c22"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="LiLuc"><link rel="apple-touch-icon" href="./icon-192.png?v=logo-oficial2"><link rel="icon" href="./icon-512.png?v=logo-oficial2"><link rel="apple-touch-icon" href="./icon-512.png?v=logo-oficial2"><title>LiLuc · Pruebas · V65.20</title><style>*{box-sizing:border-box}body{font:16px system-ui;background:#f1f2f3;color:#222;margin:0}header{background:#242629;color:white;padding:22px}main{max-width:850px;margin:auto;padding:16px}section{background:white;border-radius:12px;padding:16px;margin-bottom:16px}input,select,button{font:inherit;padding:10px;border:1px solid #bbb;border-radius:7px;max-width:100%;margin:4px 0}input,select{width:100%}button{background:#292b2e;color:white;cursor:pointer}label{display:block;margin-top:8px}canvas{width:100%;height:130px;border:1px solid #aaa;touch-action:none;background:white}small{color:#666}.item{padding:10px 0;border-bottom:1px solid #ddd}.warn{color:#a34800}h2{font-size:19px}nav button{margin-right:5px}img{max-width:150px;border:1px solid #ddd}</style><header><button type="button" class="brand-home63" id="brandHome63" aria-label="Volver a Inicio" disabled><img class="brand" src="./icon-512.png?v=logo-oficial2" alt=""><span class="brand-copy63"><b>LiLuc STOCK</b><small>Reformas y Soluciones del hogar</small></span></button><span class="test">PRUEBAS · V65.20</span></header><main hidden><section id="home" class="office-dashboard" hidden>
   <div class="office-heading office-heading62">
     <div><h2>Inicio</h2><p id="officeDate" class="office-date"></p></div>
     <button type="button" class="office-create" data-office="new-service">＋ Nuevo servicio</button>
@@ -109,6 +109,7 @@ window.lilucBindSwipe6513=(node,{key,dismiss})=>{
     <div class="office-secondary-actions62"><button type="button" class="office-link" data-office="control">Ver mapa <span aria-hidden="true">↓</span></button><button type="button" class="office-link" data-office="refresh">Actualizar <span aria-hidden="true">↻</span></button></div>
   </div>
   <div class="office-tools office-tools62">
+    <button type="button" id="officePaymentHistory6520"><span class="office-tool-icon" data-icon62="history" aria-hidden="true"></span><span class="office-tool-copy62"><strong>Historial de pagos</strong><small>Abonos por operario</small></span></button>
     <button type="button" data-go="workers"><span class="office-tool-icon" data-icon62="team" aria-hidden="true"></span><span class="office-tool-copy62"><strong>Equipo</strong><small>Gestionar operarios</small></span></button>
     <button type="button" data-go="inventory"><span class="office-tool-icon" data-icon62="stock" aria-hidden="true"></span><span class="office-tool-copy62"><strong>Inventario</strong><small id="officeStock">Stock local</small></span></button>
     <button type="button" data-go="movement"><span class="office-tool-icon" data-icon62="movement" aria-hidden="true"></span><span class="office-tool-copy62"><strong>Movimientos</strong><small>Entradas y salidas</small></span></button>
@@ -1421,7 +1422,7 @@ main:has(#home:not([hidden])){max-width:1180px;width:100%;padding:clamp(16px,3vw
   const identity=()=>window.proRole==='admin'&&window.proId?'admin:'+window.proId:'';
   const visible=()=>!!identity()&&!home.hidden&&!document.querySelector('main').hidden&&!document.body.classList.contains('sync-view');
   const date=()=>new Date().toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'Europe/Madrid'});
-  const paths={"services":"M5 4h14v16H5z M8 8h8 M8 12h8 M8 16h5","calendar":"M3 5h18v16H3z M7 2v6 M17 2v6 M3 10h18 M7 14h2 M12 14h2","pending":"M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18 M12 7v5l3 2","urgent":"M12 3L2 20h20L12 3z M12 9v4 M12 17h.01","requests":"M3 6h7l2 2h9v12H3z M8 13h8 M12 10v6","parts":"M8 3h8v4H8z M8 5H5v16h14V5h-3 M8 13l3 3 5-6","payments":"M3 6h18v13H3z M3 9h18 M16 12h5v4h-5z M17 14h.01","invoice":"M6 3h12v18l-3-2-3 2-3-2-3 2z M9 7h6 M9 11h6 M9 15h4","team":"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M22 21v-2a4 4 0 0 0-3-4 M16 3a4 4 0 0 1 0 8","stock":"M3 7l9-4 9 4v13H3z M3 7l9 5 9-5 M12 12v8","movement":"M3 7h17m-4-4 4 4-4 4 M21 17H4m4-4-4 4 4 4"};
+  const paths={"services":"M5 4h14v16H5z M8 8h8 M8 12h8 M8 16h5","calendar":"M3 5h18v16H3z M7 2v6 M17 2v6 M3 10h18 M7 14h2 M12 14h2","pending":"M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18 M12 7v5l3 2","urgent":"M12 3L2 20h20L12 3z M12 9v4 M12 17h.01","requests":"M3 6h7l2 2h9v12H3z M8 13h8 M12 10v6","parts":"M8 3h8v4H8z M8 5H5v16h14V5h-3 M8 13l3 3 5-6","payments":"M3 6h18v13H3z M3 9h18 M16 12h5v4h-5z M17 14h.01","history":"M3 11a9 9 0 1 1 2.5 6.5 M3 5v6h6 M12 7v5l3 2","invoice":"M6 3h12v18l-3-2-3 2-3-2-3 2z M9 7h6 M9 11h6 M9 15h4","team":"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M22 21v-2a4 4 0 0 0-3-4 M16 3a4 4 0 0 1 0 8","stock":"M3 7l9-4 9 4v13H3z M3 7l9 5 9-5 M12 12v8","movement":"M3 7h17m-4-4 4 4-4 4 M21 17H4m4-4-4 4 4 4"};
   home.querySelectorAll('[data-icon62]').forEach(n=>{const p=paths[n.dataset.icon62];if(p)n.style.setProperty('--office-icon','url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+p+'"/></svg>')+'")')});
   let owner='', epoch=0, pending=false, wasVisible=false;
   function reset(){
@@ -1961,6 +1962,7 @@ async function countPending(){
 }
 function checkHome(){const k=roleKey();if(k!==counterOwner){counterOwner=k;counterVisible=false;counterEpoch++;counterBusy=false;g('officeLiquidations').textContent='…'}const visible=office();if(visible&&!counterVisible)countPending();counterVisible=visible}
 g('officePaymentEntry').onclick=()=>{if(office())window.lilucSyncOpen('payments')};
+g('officePaymentHistory6520').onclick=()=>{if(office())window.lilucSyncOpen('payments',{tab:'paid'})};
 const refresh=window.proRefresh;window.proRefresh=()=>{refresh();checkHome()};
 const open=window.lilucSyncOpen;window.lilucSyncOpen=(...a)=>{counterVisible=false;return open(...a)};
 window.addEventListener('focus',countPending);setInterval(countPending,20000);checkHome();
@@ -2347,7 +2349,7 @@ window.lilucPaymentsRender=async function(panel,valid,role,initial={}){
    const bounds=monthlyBounds(r.period_start.slice(0,4),r.period_start.slice(5,7)),last=new Date(Date.parse(bounds.end+'T00:00:00Z')-86400000).toISOString().slice(0,10);
    make(title,'small','Periodo: '+closeDate(bounds.start)+' — '+closeDate(last)+' · Revisión '+r.revision);
    const badge=make(head,'span',replaced?'Reemplazado':reviewStatus(r.status),'review-status');badge.dataset.status=replaced?'old':r.status;
-   const details=make(a,'details');details.open=!replaced;make(details,'summary',r.parts.length+' partes de trabajo');
+   const details=make(a,'details');details.open=!replaced;make(details,'summary',r.parts.length===1?'1 parte de trabajo':r.parts.length+' partes de trabajo');
    renderReviewTable6519(details,exportRow);
    if(exportRow.legacy_address_lookup)make(details,'p','En listados anteriores, la dirección procede del servicio actual si está disponible.','sync-note');
    const sum=make(a,'div',undefined,'review-totals');make(sum,'span','Total trabajos '+money(r.base_cents));make(sum,'span','IVA previsto '+r.vat_percent+' % · '+money(r.vat_cents));make(sum,'strong','Total previsto '+money(Number(r.base_cents)+Number(r.vat_cents)));
@@ -2854,7 +2856,10 @@ main:has(#home:not([hidden])){max-width:1480px!important;width:100%;padding:clam
 #home .office-secondary-head62 h3{margin:0;font-size:16px}
 #home .office-secondary-actions62{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 #home .office-secondary-actions62 button{margin:0;min-height:36px;font-size:12px}
-#home .office-tools62{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#home .office-tools62{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+#home #officePaymentHistory6520{border-color:#426353}
+#home #officePaymentHistory6520 .office-tool-icon{background:#afe2c6}
+@media(max-width:900px){#home .office-tools62{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #home .office-tools62 button{display:flex;flex-direction:row;align-items:center;gap:10px;min-height:70px;text-align:left;background:#172534;border-color:#344b60;border-radius:11px;padding:10px 12px;min-width:0}
 #home .office-tools62 .office-tool-icon{width:24px;height:24px;flex:0 0 24px;margin:0}
 #home .office-tool-copy62{display:grid;gap:4px;min-width:0}
