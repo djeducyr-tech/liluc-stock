@@ -53,7 +53,7 @@ window.lilucBindSwipe6513=(node,{key,dismiss})=>{
  node.addEventListener('click',e=>{if(performance.now()<suppressUntil){e.preventDefault();e.stopImmediatePropagation();}},true);
 };
 })();
-</script><script src="./modal64.js?v=645"></script><script src="./gps-client.js?v=external-63-clean"></script><meta name="theme-color" content="#171c22"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="LiLuc"><link rel="apple-touch-icon" href="./icon-192.png?v=logo-oficial2"><link rel="icon" href="./icon-512.png?v=logo-oficial2"><link rel="apple-touch-icon" href="./icon-512.png?v=logo-oficial2"><title>LiLuc · Pruebas · V65.26</title><style>*{box-sizing:border-box}body{font:16px system-ui;background:#f1f2f3;color:#222;margin:0}header{background:#242629;color:white;padding:22px}main{max-width:850px;margin:auto;padding:16px}section{background:white;border-radius:12px;padding:16px;margin-bottom:16px}input,select,button{font:inherit;padding:10px;border:1px solid #bbb;border-radius:7px;max-width:100%;margin:4px 0}input,select{width:100%}button{background:#292b2e;color:white;cursor:pointer}label{display:block;margin-top:8px}canvas{width:100%;height:130px;border:1px solid #aaa;touch-action:none;background:white}small{color:#666}.item{padding:10px 0;border-bottom:1px solid #ddd}.warn{color:#a34800}h2{font-size:19px}nav button{margin-right:5px}img{max-width:150px;border:1px solid #ddd}</style><header><button type="button" class="brand-home63" id="brandHome63" aria-label="Volver a Inicio" disabled><img class="brand" src="./icon-512.png?v=logo-oficial2" alt=""><span class="brand-copy63"><b>LiLuc STOCK</b><small>Reformas y Soluciones del hogar</small></span></button><span class="test">PRUEBAS · V65.26</span></header><main hidden><section id="home" class="office-dashboard" hidden>
+</script><script src="./modal64.js?v=645"></script><script src="./gps-client.js?v=external-63-clean"></script><meta name="theme-color" content="#171c22"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="LiLuc"><link rel="apple-touch-icon" href="./icon-192.png?v=logo-oficial2"><link rel="icon" href="./icon-512.png?v=logo-oficial2"><link rel="apple-touch-icon" href="./icon-512.png?v=logo-oficial2"><title>LiLuc · Pruebas · V65.27</title><style>*{box-sizing:border-box}body{font:16px system-ui;background:#f1f2f3;color:#222;margin:0}header{background:#242629;color:white;padding:22px}main{max-width:850px;margin:auto;padding:16px}section{background:white;border-radius:12px;padding:16px;margin-bottom:16px}input,select,button{font:inherit;padding:10px;border:1px solid #bbb;border-radius:7px;max-width:100%;margin:4px 0}input,select{width:100%}button{background:#292b2e;color:white;cursor:pointer}label{display:block;margin-top:8px}canvas{width:100%;height:130px;border:1px solid #aaa;touch-action:none;background:white}small{color:#666}.item{padding:10px 0;border-bottom:1px solid #ddd}.warn{color:#a34800}h2{font-size:19px}nav button{margin-right:5px}img{max-width:150px;border:1px solid #ddd}</style><header><button type="button" class="brand-home63" id="brandHome63" aria-label="Volver a Inicio" disabled><img class="brand" src="./icon-512.png?v=logo-oficial2" alt=""><span class="brand-copy63"><b>LiLuc STOCK</b><small>Reformas y Soluciones del hogar</small></span></button><span class="test">PRUEBAS · V65.27</span></header><main hidden><section id="home" class="office-dashboard" hidden>
   <div class="office-heading office-heading62">
     <div><h2>Inicio</h2><p id="officeDate" class="office-date"></p></div>
     <button type="button" class="office-create" data-office="new-service">＋ Nuevo servicio</button>
@@ -2144,10 +2144,11 @@ window.lilucPaymentsRender=async function(panel,valid,role,initial={}){
   if(report.paymentInvoice){
    const inv=report.paymentInvoice,brand='0.10 0.13 0.17',goldAccent='0.85 0.71 0.43',bottom=64;
    const isPayment=inv.documentKind!=='invoice';
+   const deliveryCopy=isPayment&&inv.deliveryCopy===true;
    const x0=44,x1=551,usable=x1-x0,colW=(usable-24)/2,qtyX=365,unitX=452,totalX=x1;
    let firstPage=true;
-   // V65.26: initially blank, editable LiLuc fields in internal payment drafts.
-   const issuerFields=[];
+   // V65.27: two-sided internal AcroForm; delivery copies have no form annotations.
+   const partyFields=[];
    const short=v=>String(v||'').trim();
    const fit=(value,max,size=10,bold=false)=>Math.max(7,Math.min(size,size*max/Math.max(1,width(value,size,bold))));
    function textRows(value,x,yy,max,size=10,bold=false,color=ink){
@@ -2162,7 +2163,7 @@ window.lilucPaymentsRender=async function(panel,valid,role,initial={}){
     if(commands.length)pages.push(commands);
     commands=[];y=798;
     write(isPayment?'Liquidación de pago':'Factura',x0,y,firstPage?26:19,true,brand);
-    write('BORRADOR',x1,y+1,10,true,muted,'right');rect(x0,y-10,usable,2,goldAccent);y-=firstPage?34:28;
+    write(deliveryCopy?'COPIA PARA OPERARIO':'BORRADOR',x1,y+1,10,true,muted,'right');rect(x0,y-10,usable,2,goldAccent);y-=firstPage?34:28;
     if(firstPage){
      y=textRows((isPayment?'Fecha de liquidación: ':'Fecha de factura: ')+(inv.issuedDay?closeDate(inv.issuedDay):report.generated),x0,y,usable);
      y=textRows((isPayment?'Referencia de liquidación: ':'Número de factura: ')+(inv.invoiceNumber||'Pendiente'),x0,y,usable);
@@ -2176,22 +2177,23 @@ window.lilucPaymentsRender=async function(panel,valid,role,initial={}){
       yy=textRows('Domicilio fiscal: '+(address||'Pendiente'),x,yy,colW,10);
       return yy;
      }
-     function fillableIssuer(x){
+     function fillableParty(x,prefix,values){
       let yy=y;
-      for(const [name,title,maxLen,height,multiline] of [
-       ['liluc_nombre_fiscal','Nombre fiscal',180,25,true],
-       ['liluc_nif','NIF / CIF',30,18,false],
-       ['liluc_domicilio_fiscal','Domicilio fiscal',220,36,true]
+      for(const [suffix,title,maxLen,height,multiline,value] of [
+       ['nombre_fiscal','Nombre fiscal',180,25,true,values[0]],
+       ['nif','NIF / CIF',30,18,false,values[1]],
+       ['domicilio_fiscal','Domicilio fiscal',220,36,true,values[2]]
       ]){
        write(title,x,yy,9,false,muted);
        const top=yy-5;
-       issuerFields.push({name,title,maxLen,multiline,x,top,w:colW,h:height});
+       partyFields.push({name:prefix+'_'+suffix,title:title+' '+(prefix==='liluc'?'de LiLuc':'del operario'),maxLen,multiline,value:short(value),x,top,w:colW,h:height});
        yy=top-height-13;
       }
       return yy+3;
      }
      const liluc=[inv.recipient||'LiLuc',inv.recipientTax,inv.recipientAddress],operario=[report.scope,inv.workerTax,inv.workerAddress];
-     y=Math.min(isPayment?fillableIssuer(x0):party(x0,...operario),party(x0+colW+24,...(isPayment?operario:liluc)))-18;
+     const lilucDraft=[inv.recipient,inv.recipientTax,inv.recipientAddress];
+     y=Math.min(isPayment&&!deliveryCopy?fillableParty(x0,'liluc',lilucDraft):party(x0,...(isPayment?liluc:operario)),isPayment&&!deliveryCopy?fillableParty(x0+colW+24,'operario',operario):party(x0+colW+24,...(isPayment?operario:liluc)))-18;
      firstPage=false;
     }else{
      y=textRows((inv.invoiceNumber?'N.º '+inv.invoiceNumber+' · ':'')+report.scope,x0,y,usable,10);y-=9;
@@ -2240,15 +2242,22 @@ window.lilucPaymentsRender=async function(panel,valid,role,initial={}){
     const body=commands.join('\n'),p=objs.length;kids.push(p+' 0 R');pageIds.push(p);objs.push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents '+(p+1)+' 0 R >>','<< /Length '+body.length+' >>\nstream\n'+body+'\nendstream');
    }
    objs[2]='<< /Type /Pages /Count '+pages.length+' /Kids ['+kids.join(' ')+'] >>';
-   if(isPayment&&issuerFields.length){
+   if(isPayment&&!deliveryCopy&&partyFields.length){
     const fieldRefs=[],pageId=pageIds[0],da='(/F1 0 Tf 0.14 0.18 0.22 rg)';
-    for(const f of issuerFields){
-     // Each widget is the terminal text field; the empty appearance is printable.
-     const appearance='q 1 1 1 rg 0 0 '+f.w+' '+f.h+' re f 0.68 0.72 0.76 RG 0.6 w 0.3 0.3 '+(f.w-0.6).toFixed(2)+' '+(f.h-0.6).toFixed(2)+' re S Q';
+    const utf16=v=>'FEFF'+String(v??'').split('').map(ch=>ch.charCodeAt(0).toString(16).padStart(4,'0')).join('');
+    for(const f of partyFields){
+     // Each widget is also the terminal field. Match its stored value and appearance.
+     let font=10,rows=f.multiline?wrap(f.value,f.w-6,font):[f.value];
+     while(font>5&&(rows.length*(font+2)>f.h-4||rows.some(t=>width(t,font)>f.w-6))){
+      font-=0.5;rows=f.multiline?wrap(f.value,f.w-6,font):[f.value];
+     }
+     const textStream=f.value?' /Tx BMC q 1 1 '+(f.w-2)+' '+(f.h-2)+' re W n BT /F1 '+font+' Tf '+ink+' rg '+rows.map((t,i)=>'1 0 0 1 3 '+(f.h-2-font-i*(font+2)).toFixed(2)+' Tm <'+hex(t)+'> Tj').join(' ')+' ET Q EMC':'';
+     const appearance='q 1 1 1 rg 0 0 '+f.w+' '+f.h+' re f 0.68 0.72 0.76 RG 0.6 w 0.3 0.3 '+(f.w-0.6).toFixed(2)+' '+(f.h-0.6).toFixed(2)+' re S'+textStream+' Q';
      const apId=objs.length;
-     objs.push('<< /Type /XObject /Subtype /Form /FormType 1 /BBox [0 0 '+f.w+' '+f.h+'] /Resources << >> /Length '+appearance.length+' >>\nstream\n'+appearance+'\nendstream');
+     objs.push('<< /Type /XObject /Subtype /Form /FormType 1 /BBox [0 0 '+f.w+' '+f.h+'] /Resources << /Font << /F1 3 0 R >> >> /Length '+appearance.length+' >>\nstream\n'+appearance+'\nendstream');
      const fieldId=objs.length;fieldRefs.push(fieldId+' 0 R');
-     objs.push('<< /Type /Annot /Subtype /Widget /FT /Tx /T ('+f.name+') /TU <'+hex(f.title+' de LiLuc')+'> /V () /DV () /F 4 /Ff '+(f.multiline?4096:0)+' /MaxLen '+f.maxLen+' /Rect ['+f.x+' '+(f.top-f.h)+' '+(f.x+f.w)+' '+f.top+'] /P '+pageId+' 0 R /DA '+da+' /Q 0 /BS << /W 0.6 /S /S >> /MK << /BC [0.68 0.72 0.76] /BG [1 1 1] >> /AP << /N '+apId+' 0 R >> >>');
+     const val='<'+utf16(f.value)+'>';
+     objs.push('<< /Type /Annot /Subtype /Widget /FT /Tx /T ('+f.name+') /TU <'+utf16(f.title)+'> /V '+val+' /DV '+val+' /F 4 /Ff '+(f.multiline?4096:0)+' /MaxLen '+f.maxLen+' /Rect ['+f.x+' '+(f.top-f.h)+' '+(f.x+f.w)+' '+f.top+'] /P '+pageId+' 0 R /DA '+da+' /Q 0 /BS << /W 0.6 /S /S >> /MK << /BC [0.68 0.72 0.76] /BG [1 1 1] >> /AP << /N '+apId+' 0 R >> >>');
     }
     objs[pageId]=objs[pageId].slice(0,-2)+'/Annots ['+fieldRefs.join(' ')+'] >>';
     objs[1]='<< /Type /Catalog /Pages 2 0 R /AcroForm << /Fields ['+fieldRefs.join(' ')+'] /DR << /Font << /F1 3 0 R >> >> /DA '+da+' /NeedAppearances false >> >>';
@@ -2593,7 +2602,7 @@ window.lilucPaymentsRender=async function(panel,valid,role,initial={}){
   function metric(text,cls=''){const d=make(totalBox,'div',undefined,cls);make(d,'span',text);return make(d,'strong','—')}
   const baseValue=metric('Base imponible'),vatValue=metric('IVA'),irpfValue=metric('Retención IRPF'),finalValue=metric('Total del documento (borrador)','invoice6521-final'),paidValue=metric('Abonos registrados'),diffValue=metric('Diferencia respecto a abonos','invoice6521-difference');
   const note=make(form,'p','','sync-note');
-  const buttons=make(form,'div',undefined,'pay-list-actions'),download=btn(buttons,'Descargar borrador PDF','sync-primary');download.type='submit';btn(buttons,'Cerrar').onclick=()=>{if(eligible()&&!busy){editor.hidden=true;editor.replaceChildren()}};
+  const buttons=make(form,'div',undefined,'pay-list-actions'),download=btn(buttons,'Descargar borrador PDF','sync-primary');download.type='submit';const finalDownload=btn(buttons,'Descargar PDF para operario','sync-primary');finalDownload.type='submit';btn(buttons,'Cerrar').onclick=()=>{if(eligible()&&!busy){editor.hidden=true;editor.replaceChildren()}};
   const feedback=make(form,'p','','sync-feedback');feedback.setAttribute('role','status');
   const chosen=()=>rows.filter(r=>selected.has(r.id));
   // El periodo de pago abarca los meses naturales de los abonos seleccionados, no el día de transferencia.
@@ -2615,17 +2624,19 @@ window.lilucPaymentsRender=async function(panel,valid,role,initial={}){
   function recalc(resetRate=false){const rs=chosen(),rates=[...new Set(rs.map(r=>Number(r.review.vat_percent)))];if(resetRate)rate.value=rates.length===1&&[0,4,10,21].includes(rates[0])?String(rates[0]):'';
    rateNote.textContent=rates.length===1?'IVA previsto en el borrador confirmado: '+rates[0]+' %. Verifica su aplicación.':rates.length>1?'Los listados tienen IVA previsto distinto. Selecciona solo abonos con el mismo tratamiento o revisa el tipo.':'Selecciona al menos un abono.';
    taxNote.parentElement.hidden=rate.value!=='0';const v=values();dates.textContent=rs.length?'Periodo de pago: '+invoicePaymentPeriod(rs):'No hay abonos seleccionados.';
-   baseValue.textContent=paidValue.textContent=money(v.base);vatValue.textContent=v.vat===null?'—':money(v.vat);irpfValue.textContent=v.retention===null?'—':money(-v.retention);irpfValue.parentElement.hidden=v.bps===0;finalValue.textContent=v.total===null?'—':money(v.total);diffValue.textContent=v.total===null?'—':money(v.total-v.base);diffValue.parentElement.hidden=v.total===v.base;download.disabled=!rs.length||v.n===null||v.bps===null;
+   baseValue.textContent=paidValue.textContent=money(v.base);vatValue.textContent=v.vat===null?'—':money(v.vat);irpfValue.textContent=v.retention===null?'—':money(-v.retention);irpfValue.parentElement.hidden=v.bps===0;finalValue.textContent=v.total===null?'—':money(v.total);diffValue.textContent=v.total===null?'—':money(v.total-v.base);diffValue.parentElement.hidden=v.total===v.base;download.disabled=!rs.length||v.n===null||v.bps===null;finalDownload.disabled=download.disabled;
   }
   function updateDocType(){
-   const payment=docType.value==='payment';dueDay.parentElement.hidden=payment;for(const field of [recipient,recipientTax,recipientAddress])field.parentElement.hidden=payment;note.textContent=payment?'Liquidación interna: LiLuc emite el documento al operario. Completa los datos fiscales de LiLuc directamente en el PDF rellenable. No constituye factura fiscal ni acredita una transferencia bancaria.':'Borrador de factura: el operario es quien presta el servicio y LiLuc es el destinatario. Requiere validación fiscal.';
+   const payment=docType.value==='payment';dueDay.parentElement.hidden=payment;finalDownload.hidden=!payment;download.textContent=payment?'Borrador editable (interno)':'Descargar borrador PDF';note.textContent=payment?'Edita los datos de LiLuc y del operario en este formulario. Descarga el borrador editable para uso interno o el PDF sin campos editables para entregar. Los cambios hechos en el borrador fuera de LiLuc no se importan aquí. La liquidación no constituye factura fiscal ni acredita una transferencia bancaria.':'Borrador de factura: el operario es quien presta el servicio y LiLuc es el destinatario. Requiere validación fiscal.';
   }
   docType.onchange=updateDocType;updateDocType();rate.onchange=irpf.oninput=()=>recalc();recalc(true);
   form.onsubmit=e=>{e.preventDefault();if(!eligible()||busy)return;try{
+   const deliveryCopy=docType.value==='payment'&&e.submitter===finalDownload;
    const v=values();if(!v.rs.length||v.n===null||![0,4,10,21].includes(v.n)||v.bps===null||!worker.value.trim()||!Number.isSafeInteger(v.total)||!issueDay.value||(docType.value==='invoice'&&dueDay.value&&dueDay.value<issueDay.value))throw Error('Revisa el operario, fechas, abonos e impuestos.');
+   if(deliveryCopy&&[recipient,recipientTax,recipientAddress,worker,workerTax,workerAddress].some(f=>!f.value.trim()))throw Error('Completa el nombre fiscal, NIF y domicilio de LiLuc y del operario antes de descargar la copia de entrega.');
    const period=invoicePaymentPeriod(v.rs);
-   const report={period,scope:worker.value.trim(),generated:date(new Date().toISOString()),drafts:[],parts:v.rs.map(r=>({client_name:r.serviceNumber==null?'Parte '+String(r.id).slice(0,8):'Servicio '+String(r.serviceNumber).padStart(6,'0'),service_ended_at:r.service_ended_at,paid_at:r.paid_at,payment_method:r.payment_method,payment_reference:r.payment_reference,total_cents:r.base,items:r.items})),partsTotal:v.base,invoices:[],invoiceTotal:0,paymentInvoice:{documentKind:docType.value,invoiceNumber:invoiceNumber.value.trim(),issuedDay:issueDay.value,dueDay:docType.value==='invoice'?dueDay.value:'',comments:comments.value.trim(),irpfBps:v.bps,retention:v.retention,workerTax:workerTax.value.trim(),workerAddress:workerAddress.value.trim(),recipient:recipient.value.trim(),recipientTax:recipientTax.value.trim(),recipientAddress:recipientAddress.value.trim(),rate:v.n,vat:v.vat,total:v.total,taxNote:v.n===0?taxNote.value.trim():''}};
-   const blob=new Blob([monthlyPdf(report)],{type:'application/pdf'}),url=URL.createObjectURL(blob),a=make(document.body,'a');a.href=url;a.download=(docType.value==='payment'?'LiLuc-liquidacion-pago-':'LiLuc-borrador-factura-')+v.rs[0].paidDay+'-'+workerName.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9]+/g,'-').slice(0,50)+'.pdf';a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);feedback.textContent=docType.value==='payment'?'PDF rellenable generado. Completa los datos de LiLuc y guarda el documento. El historial de pagos no ha cambiado.':'Borrador generado. El historial de pagos no ha cambiado.';feedback.dataset.state='success';
+   const report={period,scope:worker.value.trim(),generated:date(new Date().toISOString()),drafts:[],parts:v.rs.map(r=>({client_name:r.serviceNumber==null?'Parte '+String(r.id).slice(0,8):'Servicio '+String(r.serviceNumber).padStart(6,'0'),service_ended_at:r.service_ended_at,paid_at:r.paid_at,payment_method:r.payment_method,payment_reference:r.payment_reference,total_cents:r.base,items:r.items})),partsTotal:v.base,invoices:[],invoiceTotal:0,paymentInvoice:{documentKind:docType.value,deliveryCopy,invoiceNumber:invoiceNumber.value.trim(),issuedDay:issueDay.value,dueDay:docType.value==='invoice'?dueDay.value:'',comments:comments.value.trim(),irpfBps:v.bps,retention:v.retention,workerTax:workerTax.value.trim(),workerAddress:workerAddress.value.trim(),recipient:recipient.value.trim(),recipientTax:recipientTax.value.trim(),recipientAddress:recipientAddress.value.trim(),rate:v.n,vat:v.vat,total:v.total,taxNote:v.n===0?taxNote.value.trim():''}};
+   const blob=new Blob([monthlyPdf(report)],{type:'application/pdf'}),url=URL.createObjectURL(blob),a=make(document.body,'a');a.href=url;a.download=(docType.value==='payment'?(deliveryCopy?'LiLuc-liquidacion-operario-':'LiLuc-borrador-interno-'):'LiLuc-borrador-factura-')+v.rs[0].paidDay+'-'+workerName.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9]+/g,'-').slice(0,50)+'.pdf';a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);feedback.textContent=docType.value==='payment'?(deliveryCopy?'PDF de entrega generado sin campos editables. No se ha enviado automáticamente ni se ha modificado el historial.':'Borrador editable generado para uso interno. La copia de entrega se genera con los datos del formulario de LiLuc.'):'Borrador generado. El historial de pagos no ha cambiado.';feedback.dataset.state='success';
   }catch(e){feedback.textContent=e.message||'No se pudo generar el PDF.';feedback.dataset.state='error'}};
  }
 
