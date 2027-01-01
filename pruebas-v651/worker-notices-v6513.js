@@ -329,7 +329,9 @@ const css=add(document.head,'style');css.textContent=`
 #syncPanel40 .contact50-timer[data-tone=warning]{color:#ffdc95}
 #syncPanel40 .contact50-timer[data-tone=danger]{color:#ffb1b1}
 #syncPanel40 .contact50-timer[data-tone=neutral]{color:#acbdcb}
-#syncPanel40 .contact50-text{display:block}
+#syncPanel40 .contact50-text{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:3px 8px}
+#syncPanel40 .contact50-countdown{font-size:14px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+#syncPanel40 .contact50-countdown[hidden]{display:none!important}
 #syncPanel40 .contact50-track{display:block;height:10px;background:#344657;border:1px solid #536a7d;border-radius:20px;overflow:hidden;margin-top:5px;box-sizing:border-box}
 #syncPanel40 .contact50-track[hidden]{display:none!important}
 #syncPanel40 .contact50-timer[data-tone=danger] .contact50-track{border-color:#ed777e;background:#3c2935}
@@ -408,16 +410,19 @@ function updateCards(){
   const badge=card.querySelector('.sync-badge'),pending=['Por contactar','No localizado'].includes(badge?.textContent?.trim());
   let el=title.querySelector('.contact50-timer');
   if(!pending){if(el)el.hidden=true;delete card.dataset.contact50Overdue;continue}
-  if(!el){el=add(title,'span',undefined,'contact50-timer');const text=add(el,'span',undefined,'contact50-text');add(text,'span','Tiempo para contactar','contact50-label');const track=add(el,'span',undefined,'contact50-track');track.setAttribute('role','progressbar');track.setAttribute('aria-label','Tiempo disponible para contactar');track.setAttribute('aria-valuemin','0');track.setAttribute('aria-valuemax','100');add(track,'span',undefined,'contact50-fill');}
-  el.hidden=false;const label=el.querySelector('.contact50-label'),track=el.querySelector('.contact50-track'),fill=el.querySelector('.contact50-fill'),r=byJob.get(card.dataset.job);
-  if(!r){el.dataset.tone='neutral';label.textContent=!lastSync?'Consultando plazo…':'Sin plazo de contacto V50';track.hidden=true;delete card.dataset.contact50Overdue;continue}
-  const left=remaining(r),s=stage(r);el.dataset.tone=s>=2?'danger':s===1?'warning':'ok';label.textContent=s===3?'Plazo vencido':'Tiempo para contactar';
+  if(!el){el=add(title,'span',undefined,'contact50-timer');const text=add(el,'span',undefined,'contact50-text');add(text,'span','Tiempo para contactar','contact50-label');const count=add(text,'span','','contact50-countdown');count.hidden=true;const track=add(el,'span',undefined,'contact50-track');track.setAttribute('role','progressbar');track.setAttribute('aria-label','Tiempo disponible para contactar');track.setAttribute('aria-valuemin','0');track.setAttribute('aria-valuemax','100');add(track,'span',undefined,'contact50-fill');}
+  el.hidden=false;const label=el.querySelector('.contact50-label'),count=el.querySelector('.contact50-countdown'),track=el.querySelector('.contact50-track'),fill=el.querySelector('.contact50-fill'),r=byJob.get(card.dataset.job);
+  if(!r){el.dataset.tone='neutral';label.textContent=!lastSync?'Consultando plazo…':'Sin plazo de contacto registrado';count.hidden=true;count.textContent='';track.hidden=true;delete card.dataset.contact50Overdue;continue}
+  const left=remaining(r),s=stage(r),stale=!lastSync||mono()-lastSync>45000;
+  el.dataset.tone=s>=2?'danger':s===1?'warning':'ok';label.textContent=stale?'Último plazo disponible':s===3?'Plazo vencido':'Tiempo para contactar';
+  count.hidden=false;count.textContent=fmt(left);
+  count.setAttribute('aria-label',(s===3?'Plazo vencido: ':'Tiempo restante: ')+Math.floor(Math.ceil(left/1000)/60)+' min '+Math.ceil(left/1000)%60+' s');
   const total=r.urgent?1800000:3600000,ratio=Math.max(0,Math.min(1,left/total)),first=r.urgent?600000:900000,second=300000;
   // This indicator depletes continuously; the warning thresholds stay tied
   // to the server's real reminder stages, not to animation or device uptime.
   const hue=left>first?48+97*Math.min(1,(left-first)/(total-first)):left>second?9+39*(left-second)/(first-second):9*Math.max(0,left/second);
   track.hidden=false;fill.style.width=(ratio*100)+'%';fill.style.backgroundColor='hsl('+Math.round(hue)+', 75%, 53%)';
-  track.setAttribute('aria-valuenow',String(Math.round(ratio*100)));track.setAttribute('aria-valuetext',s===3?'Plazo vencido':s===2?'Tiempo crítico':s===1?'Tiempo próximo a vencer':'Tiempo disponible');
+  track.setAttribute('aria-valuenow',String(Math.round(ratio*100)));track.setAttribute('aria-valuetext',(s===3?'Plazo vencido':s===2?'Tiempo crítico':s===1?'Tiempo próximo a vencer':'Tiempo disponible')+' · '+fmt(left));
   if(s===3)card.dataset.contact50Overdue='true';else delete card.dataset.contact50Overdue;
  }
 }
