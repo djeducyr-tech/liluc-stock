@@ -11,6 +11,10 @@ const capable=()=>window.isSecureContext&&'serviceWorker'in navigator&&'PushMana
 const ownerKey='pruebas-v651:liluc.v50.device.owner';
 const storageGet=k=>{try{return localStorage.getItem(k)}catch{return null}};
 const storageSet=(k,v)=>{try{if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch{}};
+// Consent is local to this browser and account, independent of the current sign-in session.
+const consentKey=uid=>ownerKey+':consent:'+uid;
+const remembered=uid=>!!uid&&(storageGet(consentKey(uid))==='1'||storageGet(ownerKey)===uid);
+const remember=uid=>storageSet(consentKey(uid),'1');
 const invoke=async(action,body={})=>{
   const result=await lilucSupabase.functions.invoke('liluc-push49',{body:{action,...body}});
   if(result.error){
@@ -82,21 +86,35 @@ async function prepare(){
     activate.hidden=false;
     const reg=await getReg();if(!valid())return;
     const sub=await reg.pushManager.getSubscription();if(!valid())return;
-    activeSub=sub;disable.hidden=!sub;
+    activeSub=sub;disable.hidden=!remembered(owner)&&(!sub||storageGet(ownerKey)!==owner);
     if(Notification.permission==='denied'){registered=false;paint('Permiso denegado. Autoriza las notificaciones en los ajustes del dispositivo.','error');return}
     const conf=await invoke('config');if(!valid())return;if(typeof conf.publicKey!=='string')throw Error('El servidor no ha proporcionado la clave de avisos.');
     publicKey=keyBytes(conf.publicKey);
     const previous=storageGet(ownerKey);
-    if(sub&&previous===owner&&Notification.permission==='granted'){
-      // Re-register the same consented device for the current authenticated session.
-      const server=await invoke('status',{endpoint:sub.endpoint});if(!valid())return;
-      if(!server.registered)await invoke('register',{subscription:sub.toJSON()});
-      if(!valid())return;registered=true;paint('Activadas en este dispositivo.','ok');activate.hidden=true;disable.hidden=false;return;
+    if(remembered(owner)&&Notification.permission==='granted'){
+      // Upgrade existing V65.27 consent and restore without requesting permission again.
+      const uid=owner;remember(uid);
+      let current=sub;
+      if(current&&previous!==uid){
+        if(!await current.unsubscribe()&&await reg.pushManager.getSubscription())throw Error('No se pudo liberar la suscripción de la cuenta anterior.');
+        current=null;activeSub=null;
+      }
+      if(!valid())return;
+      if(!current){
+        current=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:publicKey});
+        if(!valid()){await current.unsubscribe().catch(()=>{});return;}
+        storageSet(ownerKey,uid);
+      }
+      activeSub=current;
+      const server=await invoke('status',{endpoint:current.endpoint});if(!valid())return;
+      if(!server.registered)await invoke('register',{subscription:current.toJSON()});
+      if(!valid())return;
+      storageSet(ownerKey,uid);registered=true;paint('Activadas en este dispositivo. Se mantienen al volver a iniciar sesión.','ok');activate.hidden=true;disable.hidden=false;return;
     }
     registered=false;
     paint(sub&&previous!==owner?'Vincula este dispositivo a tu cuenta para recibir avisos.':'Pulsa Activar para conceder permiso.','info');
     activate.disabled=false;
-  }catch(e){if(valid()){registered=false;paint(e.message||'No se pudo comprobar el estado. Cierra y vuelve a abrir esta ventana.','error');activate.disabled=true;}}
+  }catch(e){if(valid()){registered=false;paint('No se pudieron restablecer los avisos: '+(e.message||'comprueba la conexión')+'. Puedes reintentar la activación.','error');activate.hidden=false;activate.disabled=!publicKey||Notification.permission==='denied';}}
   finally{if(token===generation)preparing=false;}
 }
 entry.onclick=adminEntry.onclick=()=>{if(!hasAccount())return;menu.hidden=true;if(!dialog.open)dialog.showModal();prepare()};if(centerEntry)centerEntry.onclick=()=>{if(isAdmin())adminEntry.click()};
@@ -118,35 +136,45 @@ activate.onclick=async()=>{
     if(!still()){if(newSubscription)await newSubscription.unsubscribe().catch(()=>{});return;}
     await invoke('register',{subscription:sub.toJSON()});
     if(!still()){await sub.unsubscribe().catch(()=>{});return;}
-    activeSub=sub;registered=true;storageSet(ownerKey,uid);paint('Activadas en este dispositivo. Ya puedes bloquear el móvil y recibir mensajes o servicios.','ok');
+    activeSub=sub;registered=true;storageSet(ownerKey,uid);remember(uid);paint('Activadas en este dispositivo. Se mantienen al volver a iniciar sesión.','ok');
     activate.hidden=true;disable.hidden=false;
   }catch(e){if(newSubscription){await newSubscription.unsubscribe().catch(()=>{});activeSub=null;}if(still()){registered=false;paint(e.message||'No se han podido activar los avisos.','error')}}
   finally{if(token===generation){operation=false;activate.disabled=registered||!publicKey||Notification.permission==='denied';}}
 };
-async function deactivate(){
+async function deactivate({forget=true,park=false}={}){
+  const uid=owner||window.proId;
   let sub=activeSub;try{if(!sub&&registration)sub=await registration.pushManager.getSubscription()}catch{}
-  if(sub){
-    const remove=invoke('unregister',{endpoint:sub.endpoint}).catch(()=>{});
-    // Local unsubscribe prevents future notifications even if the server is temporarily unreachable.
-    const unsubscribed=await sub.unsubscribe().catch(()=>false);
-    await Promise.race([remove,new Promise(r=>setTimeout(r,2500))]);
-    if(!unsubscribed&&await registration?.pushManager.getSubscription())throw Error('No se ha podido desactivar la suscripción. Revisa los permisos del teléfono.');
+  const owns=storageGet(ownerKey)===uid;
+  // Do not remove another account's parked subscription when this account never activated it.
+  if(sub&&(owns||registered)){
+    const remove=invoke('unregister',{endpoint:sub.endpoint}).then(r=>r?.ok===true).catch(()=>false);
+    const detached=await Promise.race([remove,new Promise(r=>setTimeout(()=>r(false),2500))]);
+    // A confirmed server detach allows preserving the browser subscription on logout.
+    // If detach failed (or activation was still running), unsubscribe locally for privacy.
+    if(!park||!detached){
+      const unsubscribed=await sub.unsubscribe().catch(()=>false);
+      if(!unsubscribed&&await registration?.pushManager.getSubscription())throw Error('No se ha podido desactivar la suscripción. Revisa los permisos del dispositivo.');
+    }
   }
-  storageSet(ownerKey,null);activeSub=null;registered=false;
+  if(forget){storageSet(consentKey(uid),null);if(owns)storageSet(ownerKey,null);}
+  activeSub=null;registered=false;
 }
 disable.onclick=async()=>{
-  if(operation||!hasAccount())return;operation=true;disable.disabled=true;
+  if(operation||preparing||!hasAccount())return;operation=true;disable.disabled=true;
   try{await deactivate();paint('Notificaciones desactivadas en este dispositivo.','info');disable.hidden=true;activate.hidden=false;activate.disabled=!publicKey;}
   catch(e){paint(e.message,'error')}finally{operation=false;disable.disabled=false;}
 };
 window.lilucPushBeforeLogout49=async()=>{
   if(!hasAccount())return;
   // Prevent a pending activation from completing after sign-out.
+  const busy=preparing||operation;
+  if(remembered(owner))remember(owner);
   generation++;operation=true;
   try{
     if(!registration&&capable())registration=await navigator.serviceWorker.getRegistration(new URL('./',location.href).href)||null;
-    await deactivate();
-  }catch{/* Expired sessions are also purged by the server, and lock-screen contents are generic. */}
+    // Disconnect this session, but remember the one-time authorization for the next login.
+    await deactivate({forget:false,park:!busy});
+  }catch{/* Expired sessions are also purged by the server. */}
   finally{operation=false}
 };
 
@@ -216,7 +244,13 @@ window.proRefresh=()=>{previous();const current=hasAccount()?window.proId:'';if(
   // Let the regular sign-in finish opening the agenda before following a notification.
   setTimeout(()=>{if(hasAccount()&&window.proId===current){if(capable()&&(!ios()||installed()))prepare();openTarget().catch(()=>{});flushAcks()}},0)
 }}};
-window.addEventListener('focus',()=>{if(hasAccount()&&dialog.open)prepare();if(isWorker())flushAcks();if(isAdmin())window.lilucPushAdminCards49()});
+function restoreIfNeeded(){
+  if(hasAccount()&&capable()&&remembered(owner)&&!registered&&Notification.permission==='granted'&&(!ios()||installed()))prepare();
+}
+window.addEventListener('focus',()=>{if(hasAccount()&&dialog.open)prepare();else restoreIfNeeded();if(isWorker())flushAcks();if(isAdmin())window.lilucPushAdminCards49()});
+window.addEventListener('online',restoreIfNeeded);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)restoreIfNeeded()});
+setInterval(()=>{if(!document.hidden)restoreIfNeeded()},60000);
 setInterval(()=>{if(!document.hidden){flushAcks();window.lilucPushAdminCards49()}},15000);
 reset();if(hasAccount()){prepare();openTarget().catch(()=>{})}
 })();
